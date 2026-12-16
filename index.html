@@ -159,7 +159,7 @@ const select=(id,arr)=>'<select id="'+id+'">'+arr.map(x=>'<option>'+escapeCode(x
 const number=(id,l)=>'<label>'+l+'<br><input type="number" min="-999" max="999" step="1" id="'+id+'"></label>'
 const button=(id,l)=>'<button id="'+id+'">'+l+'</button>'
 const condition=T('Condició|Condición|Condition')
-app.innerHTML='<style>.sim pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.sim mark{background:#e2fa8c;color:#163936;border-radius:4px;padding:2px}.sim input[type=number]{width:94px;font:inherit;padding:9px;border:1px solid #accac3;border-radius:8px}.sim label{font-weight:600}.sim .row{margin:12px 0}.sim button:disabled{opacity:.55}.sim .screen{max-height:200px;overflow:auto;overflow-wrap:anywhere}.sim #status{min-height:54px}.sim #source{font-size:14px}.sim #logic{line-height:1.9}.sim #state{font-size:19px;font-weight:700}</style><div class="sim"><div class="row">'+[14,15].map(k=>'<a class="'+(k===i?'primary':'')+'" style="border-radius:8px" href="#'+k+'">'+titles[k]+'</a>').join('')+'</div><h1>'+titles[i]+'</h1><p>'+(loop?T('Quin és l’últim valor que s’imprimeix? Segueix el recorregut del comptador.|¿Cuál es el último valor que se imprime? Sigue el recorrido del contador.|Which value is printed last? Follow the counter through the loop.'):T('Què passarà just al límit? Canvia la condició i observa quina branca s’executa.|¿Qué pasará justo en el límite? Cambia la condición y observa qué rama se ejecuta.|What happens at the boundary? Change the condition and watch which branch runs.'))+'</p><div class="cols"><section><small>01 · '+T('Paràmetres|Parámetros|Parameters')+'</small><div class="row">'+(loop?button('count','0 → 9')+button('down','10 → 0')+button('even','0, 2, 4…')+button('never',T('Cap volta|Cero vueltas|No iterations')):button('sensor',dist)+button('press',btn)+button('multi','if / else if / else'))+'</div><div id="params"></div><pre id="logic"></pre><div id="actions" class="row"></div></section><section class="lab"><small>02 · '+T('Execució|Ejecución|Execution')+'</small><h2 id="state"></h2><p id="status" aria-live="polite"></p><div id="display"></div><div class="screen" id="monitor"></div><div id="task"></div></section></div><section><small>03 · '+T('Programa complet|Programa completo|Complete program')+'</small><div class="row">'+select('platform',['C++ · Programiz','Arduino Uno'])+button('copySim',T('Copia el codi|Copiar código|Copy code'))+'</div><p id="note"></p><pre id="source"></pre></section></div>'
+app.innerHTML='<style>.sim pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.sim mark{background:#e2fa8c;color:#163936;border-radius:4px;padding:2px}.sim input[type=number]{width:94px;font:inherit;padding:9px;border:1px solid #accac3;border-radius:8px}.sim label{font-weight:600}.sim .row{margin:12px 0}.sim button:disabled{opacity:.55}.sim .screen{max-height:200px;overflow:auto;overflow-wrap:anywhere}.sim #status{min-height:54px}.sim #source{font-size:14px}.sim #pseudo{margin:10px 0 0;background:#f7faf6;color:#173c3d;font:15px/1.7 monospace;padding:14px;max-height:none}.sim .pbox{margin:14px 0;padding:14px}.sim .pbox summary{color:#006c64}.sim #logic{line-height:1.9}.sim #state{font-size:19px;font-weight:700}</style><div class="sim"><div class="row">'+[14,15].map(k=>'<a class="'+(k===i?'primary':'')+'" style="border-radius:8px" href="#'+k+'">'+titles[k]+'</a>').join('')+'</div><h1>'+titles[i]+'</h1><p>'+(loop?T('Quin és l’últim valor que s’imprimeix? Segueix el recorregut del comptador.|¿Cuál es el último valor que se imprime? Sigue el recorrido del contador.|Which value is printed last? Follow the counter through the loop.'):T('Què passarà just al límit? Canvia la condició i observa quina branca s’executa.|¿Qué pasará justo en el límite? Cambia la condición y observa qué rama se ejecuta.|What happens at the boundary? Change the condition and watch which branch runs.'))+'</p><div class="cols"><section><small>01 · '+T('Paràmetres|Parámetros|Parameters')+'</small><div class="row">'+(loop?button('count','0 → 9')+button('down','10 → 0')+button('even','0, 2, 4…')+button('never',T('Cap volta|Cero vueltas|No iterations')):button('sensor',dist)+button('press',btn)+button('multi','if / else if / else'))+'</div><div id="params"></div><pre id="logic"></pre><div id="actions" class="row"></div></section><section class="lab"><small>02 · '+T('Execució|Ejecución|Execution')+'</small><h2 id="state"></h2><p id="status" aria-live="polite"></p><div id="display"></div><div class="screen" id="monitor"></div><details open class="pbox"><summary>'+T('Pseudocodi|Pseudocódigo|Pseudocode')+'</summary><pre id="pseudo"></pre>'+(loop?'<p>'+T('Desglossem el for amb MENTRE per veure cada pas. La fletxa ← assigna un valor.|Descomponemos el for con MIENTRAS para ver cada paso. La flecha ← asigna un valor.|We expand the for loop using WHILE to show each step. The arrow ← assigns a value.')+'</p>':'')+'</details><div id="task"></div></section></div><section><small>03 · '+T('Programa complet|Programa completo|Complete program')+'</small><div class="row">'+select('platform',['C++ · Programiz','Arduino Uno'])+button('copySim',T('Copia el codi|Copiar código|Copy code'))+'</div><p id="note"></p><pre id="source"></pre></section></div>'
 let cpp='',ino='',blocked=false
 function source(){
 const ar=$('platform').selectedIndex===1
@@ -171,6 +171,10 @@ $('note').textContent=blocked?T('Revisa els paràmetres abans de copiar.|Revisa 
 $('platform').onchange=source
 $('copySim').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('source').textContent)}catch{let r=document.createRange();r.selectNodeContents($('source'));let s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}$('copySim').textContent=ok?T('Copiat ✓|Copiado ✓|Copied ✓'):'Ctrl + C'}
 const highlight=(str,active)=>active?'<mark>'+escapeCode(str)+'</mark>':escapeCode(str)
+const rel=o=>['<','≤','>','≥','=','≠'][ops.indexOf(o)]
+function showPseudo(rows,active){
+$('pseudo').innerHTML=rows.map((line,k)=>highlight(line,active.includes(k))).join('\n')
+}
 const full=(body,ar)=>ar?'void setup() {\n  Serial.begin(9600);\n'+body+'\n}\n\nvoid loop() {}':'#include <iostream>\n\nint main() {\n'+body+'\n  return 0;\n}'
 if(loop){
 $('params').innerHTML='<div class="row">'+number('start',T('Inici|Inicio|Start'))+'<label>'+condition+'<br>'+select('cmp',ops)+'</label>'+number('end',T('Límit|Límite|Limit'))+number('inc',T('Increment|Incremento|Step size'))+'</div>'
@@ -181,6 +185,13 @@ function stop(){clearInterval(timer);running=false;$('play').textContent=auto}
 function draw(){
 let h=['int i = '+a,'i '+o+' '+b,d===1?'i++':d===-1?'i--':'i '+(d<0?'-=':'+=')+' '+Math.abs(d)]
 $('logic').innerHTML='for ('+h.map((z,j)=>highlight(z,[0,1,3][j]===phase)).join('; ')+') {\n  '+highlight('Serial.println(i);',phase===2)+'\n}'
+showPseudo([
+'i ← '+a,
+T('MENTRE|MIENTRAS|WHILE')+' i '+rel(o)+' '+b+' '+T('FES|HACER|DO'),
+'    '+T('MOSTRA|MOSTRAR|PRINT')+' i',
+'    i ← i '+(d<0?'−':'+')+' '+Math.abs(d),
+T('FI MENTRE|FIN MIENTRAS|END WHILE')
+],blocked?[]:[done?4:phase])
 $('state').textContent='i = '+(phase===0?'—':x)+'  ·  '+T('Voltes|Vueltas|Iterations')+' = '+output.length
 $('monitor').textContent=output.length?output.join('  ·  '):T('Sortida buida|Salida vacía|No output')
 $('monitor').scrollTop=$('monitor').scrollHeight
@@ -198,7 +209,7 @@ let endless=testOp(a,o,b)&&(d===0||o==='!='&&(!Number.isInteger((b-a)/d)||(b-a)/
 done=blocked=invalid||endless
 $('status').textContent=invalid?T('Escriu enters de −999 a 999.|Escribe enteros de −999 a 999.|Enter integers from −999 to 999.'):endless?T('El bucle no arribarà a una condició falsa abans de sortir del rang dels enters. Revisa el signe, el pas i el límit.|El bucle no alcanzará una condición falsa antes de salir del rango de los enteros. Revisa signo, paso y límite.|The condition cannot become false within the integer range. Check direction, step and limit.'):T('Primer assignarem el valor inicial a i, una sola vegada.|Primero asignaremos el valor inicial a i, una sola vez.|First we assign the initial value to i, once.')
 draw()
-if(invalid){$('logic').textContent='—';$('state').textContent='—'}
+if(invalid){$('pseudo').textContent='—';$('logic').textContent='—';$('state').textContent='—'}
 }
 function advance(){
 if(done)return
@@ -233,7 +244,7 @@ function evaluate(){
 let p=mode===1,m=mode===2,x=p?$('inputIf').selectedIndex:+$('inputIf').value,limit=mode===0?+$('limitIf').value:100
 if(!p)$('cm').textContent=x+' cm'
 blocked=mode===0&&(!Number.isInteger(limit)||limit<2||limit>200)
-if(blocked){$('status').textContent=T('Llindar enter de 2 a 200 cm.|Umbral entero de 2 a 200 cm.|Integer threshold from 2 to 200 cm.');for(let id of ['logic','monitor','display','state'])$(id).textContent='—';cpp=ino='';source();return}
+if(blocked){$('status').textContent=T('Llindar enter de 2 a 200 cm.|Umbral entero de 2 a 200 cm.|Integer threshold from 2 to 200 cm.');for(let id of ['pseudo','logic','monitor','display','state'])$(id).textContent='—';cpp=ino='';source();return}
 let o=p?'==':m?'<=':$('opIf').value,expected=p?($('expected').value==='HIGH'?1:0):m?20:limit
 let name=p?'D2':'cm',value=p?(x?'HIGH':'LOW'):String(x),rhs=p?$('expected').value:expected,first=testOp(x,o,expected),branch=first?0:m&&x<=100?1:m?2:1
 let cond=[name+' '+o+' '+rhs];if(m)cond.push('cm <= 100')
@@ -250,6 +261,19 @@ write(ar?'    Serial.println("'+v+'");':'    std::cout << "'+v+'\\n";',k)
 return result+'  }'
 }
 $('logic').innerHTML=program(false,true)
+let si=T('SI|SI|IF'),then=T('ALESHORES|ENTONCES|THEN'),other=T('SI NO|SI NO|ELSE'),endIf=T('FI SI|FIN SI|END IF')
+let subject=p?btn.toLowerCase():dist.toLowerCase()
+const pressed=n=>n?T('premut|pulsado|pressed'):T('lliure|suelto|released')
+let rows=[subject+' ← '+(p?pressed(x):x+' cm'),
+si+' '+subject+' '+rel(o)+' '+(p?pressed(expected):rhs+' cm')+' '+then]
+if(m){
+rows.push('    '+T('ACTIVA només el LED vermell|ACTIVAR solo el LED rojo|TURN ON only the red LED'),
+other+' '+si+' '+subject+' ≤ 100 cm '+then,
+'    '+T('ACTIVA només el LED ambre|ACTIVAR solo el LED ámbar|TURN ON only the amber LED'),
+other,'    '+T('ACTIVA només el LED verd|ACTIVAR solo el LED verde|TURN ON only the green LED'))
+}else rows.push('    '+T('ENCÉN el LED|ENCENDER el LED|TURN ON the LED'),other,'    '+T('APAGA el LED|APAGAR el LED|TURN OFF the LED'))
+rows.push(endIf)
+showPseudo(rows,[1+2*branch,2+2*branch])
 $('state').textContent=(p?'D2 = '+value:x+' cm')+' → '+['if',m?'else if':'else','else'][branch]
 let trace=value+' '+o+' '+rhs+' → '+(first?yes:no)
 if(m)trace+=' · '+(first?T('Segona condició omesa|Segunda condición omitida|Second condition skipped'):x+' <= 100 → '+(x<=100?yes:no))
