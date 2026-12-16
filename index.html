@@ -58,7 +58,9 @@ Errors freqüents|Errores frecuentes|Common mistakes
 Exàmens|Exámenes|Exams
 Diccionari|Diccionario|Dictionary
 Resistències|Resistencias|Resistors
-Troba l’error|Encuentra el error|Find the bug`)
+Troba l’error|Encuentra el error|Find the bug
+Simulador for|Simulador for|For simulator
+Simulador if|Simulador if|If simulator`)
 const desc=lines(`Arduino
 Controla el ritme amb dues pauses.|Controla el ritmo con dos pausas.|Control the rhythm with two delays.
 Llegeix una entrada i pren una decisió.|Lee una entrada y toma una decisión.|Read an input and make a decision.
@@ -139,16 +141,128 @@ Dos verds alhora|Dos verdes a la vez|Both lights green;Cada sortida conserva el 
 El codi no compila|El código no compila|Code will not compile;Llegeix el primer error. Revisa la línia anterior, claus, majúscules i punts i comes. Deixa un sol setup i un sol loop.|Lee el primer error. Revisa la línea anterior, llaves, mayúsculas y puntos y coma. Deja un solo setup y un solo loop.|Read the first error. Check the previous line, braces, case and semicolons. Keep one setup and one loop.`.split('\n').map(l=>l.split(';').map(T))
 const project=T('Projecte|Proyecto|Project'),projects=T('Projectes|Proyectos|Projects'),test=T('Test|Test|Quiz'),pdfName=['Examen_Arduino_4t_ESO.pdf','Examen_Digi_Proj_3.pdf','Examen_Digi_Proj_4.pdf']
 const pdfCard=n=>`<section><small>PDF · Català · ${n?3:4} ${T('pàgines|páginas|pages')}</small><h3>${n?project+' '+(n+2)+' · '+titles[n+2]:projects+' 1 + 2 · '+titles[1]+' / '+titles[2]}</h3><div class="row"><button class="primary" onclick="openPDF(${n})">${T('Obre el PDF|Abrir PDF|Open PDF')} ↗</button><button onclick="openPDF(${n},true)">↓ ${T('Descarrega|Descargar|Download')}</button><button onclick="openPDF(${n+3})">${T('Resolució|Solución|Answer key')} · PDF ↗</button><button onclick="openPDF(${n+3},true)">↓ ${T('Resolució|Solución|Answer key')}</button>${(n?[n+2]:[1,2]).map(j=>`<a href="#test${j}">${test} ${j} →</a>`).join('')}</div></section>`
-const links=`<div class="links">${[11,12,13].map(k=>`<a href="#${k}">${titles[k]} →</a>`).join('')}<a target="_blank" rel="noopener" href="https://www.tinkercad.com/circuits">Tinkercad Circuits ↗</a><a target="_blank" rel="noopener" href="https://classroom.google.com/">Google Classroom ↗</a></div>`
+const links=`<div class="links">${[14,15,11,12,13].map(k=>`<a href="#${k}">${titles[k]} →</a>`).join('')}<a target="_blank" rel="noopener" href="https://www.tinkercad.com/circuits">Tinkercad Circuits ↗</a><a target="_blank" rel="noopener" href="https://classroom.google.com/">Google Classroom ↗</a></div>`
 const hash=location.hash.slice(1)||'0'
 i=parseInt(hash)||0
 document.documentElement.lang=['ca','es','en'][lang]
 document.title='Arduino Lab · '+(hash.startsWith('test')?test:titles[i])
-$('nav').innerHTML='<a class="brand" href="#0"><b>∞</b> Arduino Lab</a>'+[0,6,1,7,9,8,10,11,12,13].map(j=>`<a href="#${j==1?'0-projectes':j}" class="${(hash.startsWith('test')?8:hash.includes('projectes')||i>0&&i<6?1:i)==j?'active':''}">${j==1?projects:titles[j]}</a>`).join('')+`<div style="position:relative;margin-left:auto" id="langs"></div>`
+$('nav').innerHTML='<a class="brand" href="#0"><b>∞</b> Arduino Lab</a>'+[0,6,1,7,9,8,10,11,12,13,14,15].map(j=>`<a href="#${j==1?'0-projectes':j}" class="${(hash.startsWith('test')?8:hash.includes('projectes')||i>0&&i<6?1:i)==j?'active':''}">${j==1?projects:titles[j]}</a>`).join('')+`<div style="position:relative;margin-left:auto" id="langs"></div>`
 const flag=j=>`<svg width="22" height="15" viewBox="0 0 27 18" style="vertical-align:middle">${['<rect width="27" height="18" fill="#ffda30"/><path stroke="#cd2433" stroke-width="2" d="M0 3H27M0 7H27M0 11H27M0 15H27"/>','<rect width="27" height="18" fill="#ba122b"/><rect y="4.5" width="27" height="9" fill="#ffce28"/>','<rect width="27" height="18" fill="#24417a"/><path stroke="white" stroke-width="4" d="M0 0L27 18M0 18L27 0"/><path stroke="#cb1938" stroke-width="1.5" d="M0 0L27 18M0 18L27 0"/><path stroke="white" stroke-width="6" d="M0 9H27M13.5 0V18"/><path stroke="#cb1938" stroke-width="3" d="M0 9H27M13.5 0V18"/>'][j]}</svg> ${['Català','Castellano','English'][j]}`
 $('langs').innerHTML=`<button id="lang" aria-expanded="false">${flag(lang)} ▾</button><div hidden id="menu" style="position:absolute;right:0;top:100%;padding:6px;z-index:5;background:white;box-shadow:0 6px 24px #1233;border-radius:12px">${[0,1,2].map(j=>`<button style="width:100%;white-space:nowrap;text-align:left;margin:2px;background:#edf2ed;color:#153a34" onclick="changeLang(${j})">${flag(j)}</button>`).join('')}</div>`
 $('lang').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('lang').setAttribute('aria-expanded',!$('menu').hidden)}
 $('foot').textContent=T('Digitalització · 4t d’ESO · Web dissenyada per |Digitalización · 4.º de ESO · Web diseñada por |Digital Technology · 4th ESO · Website designed by ')+'Gonzalo Bermejo Miranda'
+if(i===14||i===15){
+const loop=i===14,btn=T('Polsador|Pulsador|Button'),dist=T('Distància|Distancia|Distance'),yes=T('Cert|Verdadero|True'),no=T('Fals|Falso|False'),on=T('Encès|Encendido|On'),off=T('Apagat|Apagado|Off'),reset=T('Reinicia|Reiniciar|Reset'),step=T('Pas següent|Paso siguiente|Next step'),auto=T('Executa|Ejecutar|Run'),pause=T('Pausa|Pausa|Pause')
+const ops=['<','<=','>','>=','==','!='],testOp=(a,o,b)=>[a<b,a<=b,a>b,a>=b,a===b,a!==b][ops.indexOf(o)]
+const escapeCode=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const select=(id,arr)=>'<select id="'+id+'">'+arr.map(x=>'<option>'+escapeCode(x)+'</option>').join('')+'</select>'
+const number=(id,l)=>'<label>'+l+'<br><input type="number" min="-999" max="999" step="1" id="'+id+'"></label>'
+const button=(id,l)=>'<button id="'+id+'">'+l+'</button>'
+const condition=T('Condició|Condición|Condition')
+app.innerHTML='<style>.sim pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.sim mark{background:#e2fa8c;color:#163936;border-radius:4px;padding:2px}.sim input[type=number]{width:94px;font:inherit;padding:9px;border:1px solid #accac3;border-radius:8px}.sim label{font-weight:600}.sim .row{margin:12px 0}.sim button:disabled{opacity:.55}.sim .screen{max-height:200px;overflow:auto;overflow-wrap:anywhere}.sim #status{min-height:54px}.sim #source{font-size:14px}.sim #logic{line-height:1.9}.sim #state{font-size:19px;font-weight:700}</style><div class="sim"><div class="row">'+[14,15].map(k=>'<a class="'+(k===i?'primary':'')+'" style="border-radius:8px" href="#'+k+'">'+titles[k]+'</a>').join('')+'</div><h1>'+titles[i]+'</h1><p>'+(loop?T('Quin és l’últim valor que s’imprimeix? Segueix el recorregut del comptador.|¿Cuál es el último valor que se imprime? Sigue el recorrido del contador.|Which value is printed last? Follow the counter through the loop.'):T('Què passarà just al límit? Canvia la condició i observa quina branca s’executa.|¿Qué pasará justo en el límite? Cambia la condición y observa qué rama se ejecuta.|What happens at the boundary? Change the condition and watch which branch runs.'))+'</p><div class="cols"><section><small>01 · '+T('Paràmetres|Parámetros|Parameters')+'</small><div class="row">'+(loop?button('count','0 → 9')+button('down','10 → 0')+button('even','0, 2, 4…')+button('never',T('Cap volta|Cero vueltas|No iterations')):button('sensor',dist)+button('press',btn)+button('multi','if / else if / else'))+'</div><div id="params"></div><pre id="logic"></pre><div id="actions" class="row"></div></section><section class="lab"><small>02 · '+T('Execució|Ejecución|Execution')+'</small><h2 id="state"></h2><p id="status" aria-live="polite"></p><div id="display"></div><div class="screen" id="monitor"></div><div id="task"></div></section></div><section><small>03 · '+T('Programa complet|Programa completo|Complete program')+'</small><div class="row">'+select('platform',['C++ · Programiz','Arduino Uno'])+button('copySim',T('Copia el codi|Copiar código|Copy code'))+'</div><p id="note"></p><pre id="source"></pre></section></div>'
+let cpp='',ino='',blocked=false
+function source(){
+const ar=$('platform').selectedIndex===1
+$('source').textContent=ar?ino:cpp
+$('copySim').disabled=blocked
+$('copySim').textContent=T('Copia el codi|Copiar código|Copy code')
+$('note').textContent=blocked?T('Revisa els paràmetres abans de copiar.|Revisa los parámetros antes de copiar.|Check the parameters before copying.'):(ar?T('Obre el monitor sèrie a 9600 bauds. |Abre el monitor serie a 9600 baudios. |Open the serial monitor at 9600 baud. '):T('Enganxa tot el programa a Programiz i prem Run. |Pega todo el programa en Programiz y pulsa Run. |Paste the whole program into Programiz and press Run. '))+(loop?'':T('El programa utilitza la lectura seleccionada com a dada de prova.|El programa usa la lectura seleccionada como dato de prueba.|The program uses your selected reading as a test value.'))
+}
+$('platform').onchange=source
+$('copySim').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('source').textContent)}catch{let r=document.createRange();r.selectNodeContents($('source'));let s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}$('copySim').textContent=ok?T('Copiat ✓|Copiado ✓|Copied ✓'):'Ctrl + C'}
+const highlight=(str,active)=>active?'<mark>'+escapeCode(str)+'</mark>':escapeCode(str)
+const full=(body,ar)=>ar?'void setup() {\n  Serial.begin(9600);\n'+body+'\n}\n\nvoid loop() {}':'#include <iostream>\n\nint main() {\n'+body+'\n  return 0;\n}'
+if(loop){
+$('params').innerHTML='<div class="row">'+number('start',T('Inici|Inicio|Start'))+'<label>'+condition+'<br>'+select('cmp',ops)+'</label>'+number('end',T('Límit|Límite|Limit'))+number('inc',T('Increment|Incremento|Step size'))+'</div>'
+$('actions').innerHTML=button('next',step)+button('play',auto)+button('restartLoop',reset)
+$('task').innerHTML=fold(T('Repte · Com pots imprimir també el 10?|Reto · ¿Cómo puedes imprimir también el 10?|Challenge · How can you print 10 too?'),T('Comença a 0, suma 1 i utilitza i &lt;= 10. Obtindràs 11 valors.|Empieza en 0, suma 1 y usa i &lt;= 10. Obtendrás 11 valores.|Start at 0, add 1 and use i &lt;= 10. You get 11 values.'))
+let a,b,d,o,x,phase,output,running=false,done
+function stop(){clearInterval(timer);running=false;$('play').textContent=auto}
+function draw(){
+let h=['int i = '+a,'i '+o+' '+b,d===1?'i++':d===-1?'i--':'i '+(d<0?'-=':'+=')+' '+Math.abs(d)]
+$('logic').innerHTML='for ('+h.map((z,j)=>highlight(z,[0,1,3][j]===phase)).join('; ')+') {\n  '+highlight('Serial.println(i);',phase===2)+'\n}'
+$('state').textContent='i = '+(phase===0?'—':x)+'  ·  '+T('Voltes|Vueltas|Iterations')+' = '+output.length
+$('monitor').textContent=output.length?output.join('  ·  '):T('Sortida buida|Salida vacía|No output')
+$('monitor').scrollTop=$('monitor').scrollHeight
+$('next').disabled=$('play').disabled=done
+let header='  for ('+h.join('; ')+') {\n    '
+cpp=blocked?'':full(header+'std::cout << i << "\\n";\n  }',false)
+ino=blocked?'':full(header+'Serial.println(i);\n  }',true)
+source()
+}
+function init(){
+stop();phase=0;output=[];o=$('cmp').value
+let fields=['start','end','inc'].map($);[a,b,d]=fields.map(z=>Number(z.value));x=a
+let invalid=fields.some(z=>z.value===''||!Number.isInteger(+z.value)||Math.abs(+z.value)>999)
+let endless=testOp(a,o,b)&&(d===0||o==='!='&&(!Number.isInteger((b-a)/d)||(b-a)/d<0)||o.startsWith('<')&&d<0||o.startsWith('>')&&d>0)
+done=blocked=invalid||endless
+$('status').textContent=invalid?T('Escriu enters de −999 a 999.|Escribe enteros de −999 a 999.|Enter integers from −999 to 999.'):endless?T('El bucle no arribarà a una condició falsa abans de sortir del rang dels enters. Revisa el signe, el pas i el límit.|El bucle no alcanzará una condición falsa antes de salir del rango de los enteros. Revisa signo, paso y límite.|The condition cannot become false within the integer range. Check direction, step and limit.'):T('Primer assignarem el valor inicial a i, una sola vegada.|Primero asignaremos el valor inicial a i, una sola vez.|First we assign the initial value to i, once.')
+draw()
+if(invalid){$('logic').textContent='—';$('state').textContent='—'}
+}
+function advance(){
+if(done)return
+let msg=''
+if(phase===0){phase=1;msg='i = '+x+'. '+T('Ara comprovem la condició.|Ahora comprobamos la condición.|Now check the condition.')}
+else if(phase===1){let truth=testOp(x,o,b);msg=x+' '+o+' '+b+' → '+(truth?yes:no)+'. ';if(truth){phase=2;msg+=T('Entrem al bloc.|Entramos en el bloque.|Enter the block.')}else{done=true;stop();msg+=T('Fi del bucle. Aquest valor no s’imprimeix.|Fin del bucle. Este valor no se imprime.|Loop finished. This value is not printed.')}}
+else if(phase===2){output.push(x);phase=3;msg=T('S’ha imprès |Se ha impreso |Printed ')+x+'. '+T('Ara actualitzem i.|Ahora actualizamos i.|Now update i.')}
+else{let old=x;x+=d;phase=1;msg=old+(d<0?' − ':' + ')+Math.abs(d)+' = '+x+'. '+T('Tornem a comprovar.|Volvemos a comprobar.|Check again.')}
+$('status').textContent=msg;draw()
+}
+$('next').onclick=()=>{stop();advance()}
+$('restartLoop').onclick=init
+$('play').onclick=()=>{if(running)return stop();if(done)return;running=true;$('play').textContent=pause;timer=setInterval(advance,420)}
+for(let id of ['start','cmp','end','inc'])$(id).oninput=init
+function preset(a,o,b,d){$('start').value=a;$('cmp').value=o;$('end').value=b;$('inc').value=d;init()}
+$('count').onclick=()=>preset(0,'<',10,1);$('down').onclick=()=>preset(10,'>=',0,-1);$('even').onclick=()=>preset(0,'<=',10,2);$('never').onclick=()=>preset(10,'<',10,1);$('count').onclick()
+}else{
+let mode=0
+function setupIf(m){
+mode=m
+for(let [n,id] of ['sensor','press','multi'].entries())$(id).className=n===m?'primary':''
+$('params').innerHTML=m===1?'<div class="row"><label>'+btn+' '+select('inputIf',[T('Lliure|Suelto|Released'),T('Premut|Pulsado|Pressed')])+'</label><label>if (D2 == '+select('expected',['HIGH','LOW'])+')</label></div>':'<label>'+dist+' · <b id="cm"></b><input type="range" id="inputIf" min="2" max="200" value="100"></label>'+(m===0?'<div class="row"><label>'+condition+' '+select('opIf',ops)+'</label>'+number('limitIf',T('Llindar (cm)|Umbral (cm)|Threshold (cm)'))+'</div>':'')
+if(m===0){$('opIf').value='<=';$('limitIf').value=100}
+$('actions').innerHTML=m===1?button('flip',T('Canvia l’estat|Cambiar estado|Toggle button')):[19,20,21,99,100,101].map(k=>button('cm'+k,k+' cm')).join('')
+if(m===1)$('flip').onclick=()=>{$('inputIf').selectedIndex=1-$('inputIf').selectedIndex;evaluate()}
+else for(let k of [19,20,21,99,100,101])$('cm'+k).onclick=()=>{$('inputIf').value=k;evaluate()}
+for(let id of m===0?['inputIf','opIf','limitIf']:m===1?['inputIf','expected']:['inputIf'])$(id).oninput=evaluate
+$('task').innerHTML=fold([T('Què canvia entre &lt; i &lt;=?|¿Qué cambia entre &lt; y &lt;=?|What changes between &lt; and &lt;=?'),T('Com inverteixes el LED?|¿Cómo inviertes el LED?|How do you invert the LED?'),T('Per què comprovem primer 20 cm?|¿Por qué comprobamos primero 20 cm?|Why test 20 cm first?')][m],[T('Amb 100 cm i un llindar de 100, només &lt;= inclou la igualtat.|Con 100 cm y un umbral de 100, solo &lt;= incluye la igualdad.|At 100 cm with a threshold of 100, only &lt;= includes equality.'),T('Compara amb LOW. La pull-down manté D2 a LOW en repòs.|Compara con LOW. La pull-down mantiene D2 en LOW en reposo.|Compare with LOW. The pull-down keeps D2 LOW at rest.'),T('A 15 cm es compleixen tots dos límits. Només s’executa la primera branca certa.|A 15 cm se cumplen ambos límites. Solo se ejecuta la primera rama verdadera.|At 15 cm both thresholds match. Only the first true branch runs.')][m])
+evaluate()
+}
+function evaluate(){
+let p=mode===1,m=mode===2,x=p?$('inputIf').selectedIndex:+$('inputIf').value,limit=mode===0?+$('limitIf').value:100
+if(!p)$('cm').textContent=x+' cm'
+blocked=mode===0&&(!Number.isInteger(limit)||limit<2||limit>200)
+if(blocked){$('status').textContent=T('Llindar enter de 2 a 200 cm.|Umbral entero de 2 a 200 cm.|Integer threshold from 2 to 200 cm.');for(let id of ['logic','monitor','display','state'])$(id).textContent='—';cpp=ino='';source();return}
+let o=p?'==':m?'<=':$('opIf').value,expected=p?($('expected').value==='HIGH'?1:0):m?20:limit
+let name=p?'D2':'cm',value=p?(x?'HIGH':'LOW'):String(x),rhs=p?$('expected').value:expected,first=testOp(x,o,expected),branch=first?0:m&&x<=100?1:m?2:1
+let cond=[name+' '+o+' '+rhs];if(m)cond.push('cm <= 100')
+let values=m?['RED','AMBER','GREEN']:['ON','OFF']
+function program(ar,paint){
+let result='',write=(line,k)=>{result+=(paint?highlight(line,branch===k):line)+'\n'}
+write('  int '+name+' = '+(p&&ar?value:x)+';',-1)
+values.forEach((v,k)=>{
+let expr=cond[k];if(p&&!ar&&expr)expr='D2 == '+expected
+write('  '+(k?'} else ':'')+(expr?'if ('+expr+') ':'')+'{',k)
+if(ar){write('    digitalWrite(3, '+(k===0?'HIGH':'LOW')+');',k);if(m){write('    digitalWrite(4, '+(k===1?'HIGH':'LOW')+');',k);write('    digitalWrite(5, '+(k===2?'HIGH':'LOW')+');',k)}}
+write(ar?'    Serial.println("'+v+'");':'    std::cout << "'+v+'\\n";',k)
+})
+return result+'  }'
+}
+$('logic').innerHTML=program(false,true)
+$('state').textContent=(p?'D2 = '+value:x+' cm')+' → '+['if',m?'else if':'else','else'][branch]
+let trace=value+' '+o+' '+rhs+' → '+(first?yes:no)
+if(m)trace+=' · '+(first?T('Segona condició omesa|Segunda condición omitida|Second condition skipped'):x+' <= 100 → '+(x<=100?yes:no))
+$('status').textContent=trace
+$('display').innerHTML=(m?['#ff5545','#ffbf30','#16bd79']:['#ff5545']).map((color,j)=>'<i class="lamp" style="color:'+color+';opacity:'+(branch===j?1:.15)+'"></i>').join('')+' '+(m?[T('Vermell|Rojo|Red'),T('Ambre|Ámbar|Amber'),T('Verd|Verde|Green')][branch]:first?on:off)
+$('monitor').textContent=values[branch]+'\n'+(m?T('LED · D3 vermell, D4 ambre, D5 verd|LED · D3 rojo, D4 ámbar, D5 verde|LEDs · D3 red, D4 amber, D5 green'):p?'D2 = '+value+' · HIGH = 1 · LOW = 0':T('Avís simplificat · LED fix a D3|Aviso simplificado · LED fijo en D3|Simplified alert · steady LED on D3'))
+cpp=full(program(false,false),false);ino=full('  pinMode(3, OUTPUT);\n'+(m?'  pinMode(4, OUTPUT);\n  pinMode(5, OUTPUT);\n':'')+program(true,false),true)
+source()
+}
+$('sensor').onclick=()=>setupIf(0);$('press').onclick=()=>setupIf(1);$('multi').onclick=()=>setupIf(2);setupIf(0)
+}
+return}
+
 if(i===11){
 const entries=`setup()@void setup() { pinMode(3, OUTPUT); }@Prepara la placa una vegada en arrencar o reiniciar.|Prepara la placa una vez al arrancar o reiniciar.|Runs once at startup or reset to prepare the board.
 loop()@void loop() { digitalWrite(3, digitalRead(2)); }@Repeteix el bloc després de setup. Aquí copia D2 a D3.|Repite el bloque después de setup. Aquí copia D2 a D3.|Repeats after setup. This example copies D2 to D3.
