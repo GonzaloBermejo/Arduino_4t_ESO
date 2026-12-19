@@ -304,6 +304,14 @@ function renderIfLab(titles) {
 .iflab .if-nav{display:flex;gap:8px;flex-wrap:wrap}
 .iflab .if-nav a{background:#edf2ed;padding:8px 13px;border-radius:9px}
 .iflab .if-nav a[aria-current]{background:var(--teal);color:white}
+ .iflab .if-video{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:22px;background:#103e40;border-color:#103e40;color:#fff;padding:22px}
+.iflab .if-video>div{min-width:0}
+.iflab .if-video iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:12px;background:#092d30}
+.iflab .if-video h2{color:#fff;font-size:25px;margin:0 0 10px}
+.iflab .if-video p{color:#d4ede8;margin:0 0 12px}
+.iflab .if-video a{display:inline-block;color:#d4ede8;text-decoration:underline;font-size:14px}
+.iflab .if-video .if-video-lang{margin:8px 0 0;color:#d4ede8;font-size:13px}
+@media(max-width:730px){.iflab .if-video{grid-template-columns:1fr;gap:14px;padding:17px}}
 .iflab .if-intro{max-width:780px;font-size:18px;color:var(--muted)}
 .iflab section.if-lesson{margin:22px 0;padding:24px;border:1px solid #d5e0da;border-radius:18px}
 .iflab .if-cardhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
@@ -331,20 +339,29 @@ function renderIfLab(titles) {
 .iflab .if-branch.active{border-color:#00867e;background:#f0faf4;box-shadow:0 0 0 1px #00867e1c}
 .iflab .if-branch strong{font-size:15px}
 .iflab .if-branch .if-emoji{font-size:36px;line-height:1.3}
-.iflab .if-fan-unit{display:flex;align-items:center;gap:18px;padding:16px 0;flex-wrap:wrap}
-.iflab .if-fan{width:91px;height:91px;border-radius:50%;border:5px solid #436766;background:#e1ebe5;position:relative;display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 0 0 3px #fff}
-.iflab .if-rotor{width:72px;height:72px;position:relative}
-.iflab .if-blade{position:absolute;left:34px;top:6px;width:25px;height:32px;border-radius:80% 36% 58% 20%;background:#78908d;transform-origin:2px 30px}
-.iflab .if-blade:nth-child(2){transform:rotate(120deg)}
-.iflab .if-blade:nth-child(3){transform:rotate(240deg)}
-.iflab .if-hub{position:absolute;left:28px;top:28px;width:16px;height:16px;border:3px solid #315451;background:#c3d4ca;border-radius:50%}
-.iflab .if-fan.running{background:#c9efda;border-color:#087a62}
-.iflab .if-fan.running .if-blade{background:#00867e}
-.iflab .if-fan.running .if-rotor{animation:iflabspin .8s linear infinite}
-@keyframes iflabspin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.iflab .if-fan.running .if-rotor{animation:none}}
-.iflab .if-device-name{font-weight:700;font-size:18px;margin:0 0 4px}
-.iflab .if-device-state{font-size:16px;color:var(--muted)}
+ .iflab .if-speedometer{background:#19393d;color:#e5f7ef;border-radius:14px;padding:18px;margin-bottom:15px}
+.iflab .if-speed-track{height:11px;background:#486467;border-radius:9px;position:relative;margin:8px 0}
+.iflab .if-speed-fill{height:100%;width:55.56%;background:#7de0b0;border-radius:9px;transition:width .1s}
+.iflab .if-speedometer.over .if-speed-fill{background:#ff977c}
+.iflab .if-speed-limit{background:#f1d275;position:absolute;left:66.6667%;top:-4px;bottom:-4px;width:3px;border-radius:3px}
+.iflab .if-speedometer .if-scale{display:grid;grid-template-columns:2fr 1fr 0.01fr;color:#d0e6df;font-size:12px}
+.iflab .if-speedometer .if-scale span:last-child{white-space:nowrap;justify-self:end}
+.iflab .if-speed-reading{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:8px 0 0}
+.iflab .if-speed-reading output{font-size:clamp(42px,8vw,60px);font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}
+.iflab .if-speedometer.over .if-speed-reading{color:#ffb19b}
+.iflab .if-speed-limit-label{text-align:center;font-size:13px;color:#c0d8cf}
+.iflab .if-signal{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d5e0dc;background:#e8eeea;color:#637871;padding:10px;border-radius:9px;margin:12px 0;font-size:14px}
+.iflab .if-signal span{font-size:21px;font-weight:700}
+.iflab .if-signal.pulse{animation:iflabbeep .25s ease-out}
+@keyframes iflabbeep{0%,85%{background:#ffb69e;color:#702318;border-color:#da7556}100%{background:#e8eeea;color:#637871;border-color:#d5e0dc}}
+.iflab .if-sound-row{display:flex;gap:7px;flex-wrap:wrap}
+.iflab .if-sound-row button{font-size:14px}
+.iflab .if-sound-row button[aria-pressed=true]{background:#006c64;color:white}
+.iflab .if-checkrow{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px}
+.iflab .if-checkdot{display:block;width:11px;height:11px;border-radius:50%;background:#9eafaa;flex:none}
+.iflab .if-checkdot.pulse{animation:iflabtick .3s ease-out}
+@keyframes iflabtick{0%,70%{background:#00867e;box-shadow:0 0 0 4px #c5eadd}100%{background:#9eafaa;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.iflab .if-speed-fill{transition:none}}
 .iflab .if-message{margin:12px 0 0;font-size:15px;line-height:1.5}
 .iflab .if-weather{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .iflab .if-weather button{border:2px solid transparent;background:#e6ede8;color:var(--ink);white-space:normal;display:grid;justify-items:center;gap:6px;padding:11px 6px}
@@ -391,34 +408,52 @@ function renderIfLab(titles) {
   <div class="if-nav"><a href="#14">${titles[14]}</a><a href="#15" aria-current="page">${titles[15]}</a></div>
   <h1>${tr('Prendre decisions amb IF|Tomar decisiones con IF|Making decisions with IF')}</h1>
   <p class="if-intro">${tr('Una condició és una pregunta que es pot respondre amb cert o fals. Prova tres situacions i observa quan s’executa una acció.|Una condición es una pregunta que puede responderse con verdadero o falso. Prueba tres situaciones y observa cuándo se ejecuta una acción.|A condition is a question that can be answered true or false. Try three situations and see when an action is executed.')}</p>
+
+  <section class="if-lesson if-video">
+    <div>
+      <iframe src="https://www.youtube-nocookie.com/embed/bHb-9dQgH-U" title="Alarma todo va como Dios manda | Los Simpson" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <a href="https://www.youtube.com/watch?v=bHb-9dQgH-U" target="_blank" rel="noopener noreferrer">${tr('Obre el vídeo a YouTube|Abrir el vídeo en YouTube|Watch on YouTube')} ↗</a>
+    </div>
+    <div>
+      <h2>${tr('Un IF amb humor: Els Simpson|Un IF con humor: Los Simpson|An IF with humour: The Simpsons')}</h2>
+      <p>${tr('«Alarma todo va como Dios manda»|«Alarma todo va como Dios manda»|“Alarma todo va como Dios manda” (All-is-well alarm)')}</p>
+      <p><strong>${tr('Quina condició ha de complir-se perquè soni l’alarma? Què passa quan deixa de complir-se?|¿Qué condición tiene que cumplirse para que suene la alarma? ¿Qué ocurre cuando deja de cumplirse?|What condition must be true for the alarm to sound? What happens when it is no longer true?')}</strong></p>
+      <p class="if-video-lang">${tr('Vídeo en castellà.|Vídeo en castellano.|Video in Spanish.')}</p>
+    </div>
+  </section>
   <section class="if-lesson">
     <div class="if-cardhead"><code>IF</code><h2>${tr('Una condició, una acció|Una condición, una acción|One condition, one action')}</h2></div>
-    <p>${tr('Si la temperatura supera els 30 °C, encenem el ventilador.|Si la temperatura supera los 30 °C, encendemos el ventilador.|If the temperature rises above 30 °C, turn on the fan.')}</p>
+    <p>${tr('Si el vehicle supera els 120 km/h, emet un avís sonor breu. El velocímetre comprova la velocitat cada segon.|Si el vehículo supera los 120 km/h, emite un aviso sonoro breve. El velocímetro comprueba la velocidad cada segundo.|If the vehicle exceeds 120 km/h, it gives a short audible warning. The speedometer checks the speed every second.')}</p>
     <div class="if-split">
       <div class="if-control">
-        <div class="if-value"><label for="ifTemp">${tr('Temperatura|Temperatura|Temperature')}</label><output id="ifTempValue" for="ifTemp">25 °C</output></div>
-        <input type="range" min="15" max="45" value="25" step="1" id="ifTemp">
-        <div class="if-scale"><span>15 °C</span><span>30 °C</span><span>45 °C</span></div>
-        <div class="if-quick">${[29,30,31].map(v=>'<button type="button" data-temp="'+v+'">'+v+' °C</button>').join('')}</div>
-        <div class="if-fan-unit">
-          <div class="if-fan" id="ifFan" aria-hidden="true"><div class="if-rotor"><i class="if-blade"></i><i class="if-blade"></i><i class="if-blade"></i><i class="if-hub"></i></div></div>
-          <div><p class="if-device-name">${tr('Ventilador|Ventilador|Fan')}</p><span class="if-device-state" id="ifFanState" aria-live="polite"></span></div>
+        <div class="if-speedometer" id="ifSpeedGauge">
+          <div class="if-speed-track"><div id="ifSpeedFill" class="if-speed-fill"></div><i class="if-speed-limit" aria-hidden="true"></i></div>
+          <div class="if-scale"><span>0</span><span>120</span><span>180 km/h</span></div>
+          <div class="if-speed-reading"><output id="ifSpeedValue" for="ifSpeed">100</output><span>km/h</span></div>
+          <div class="if-speed-limit-label">${tr('Límit de l’exemple|Límite del ejemplo|Example limit')} · 120 km/h</div>
         </div>
-        <button type="button" id="ifResetTemp">${tr('Reinicia l’exemple|Reiniciar ejemplo|Reset example')}</button>
+        <label for="ifSpeed">${tr('Canvia la velocitat|Cambia la velocidad|Change the speed')}</label>
+        <input type="range" min="0" max="180" value="100" step="1" id="ifSpeed">
+        <div class="if-quick">${[119,120,121,130].map(v=>'<button type="button" data-speed="'+v+'">'+v+' km/h</button>').join('')}</div>
+        <div class="if-signal" id="ifSpeedSignal" aria-hidden="true"><span>◖))</span> <b>${tr('AVÍS|AVISO|WARNING')}</b></div>
+        <div class="if-sound-row"><button type="button" id="ifSpeedSound" aria-pressed="false">${tr('Activa el so|Activar sonido|Enable sound')}</button><button type="button" id="ifResetSpeed">${tr('Reinicia|Reiniciar|Reset')}</button></div>
+        <p class="if-example" id="ifSpeedSoundNote">${tr('L’avís visual funciona encara que el so estigui desactivat.|El aviso visual funciona aunque el sonido esté desactivado.|The visual warning works even when sound is disabled.')}</p>
       </div>
       <div>
-        <div class="if-question"><strong>${tr('La temperatura supera els 30 °C?|¿La temperatura supera los 30 °C?|Is the temperature above 30 °C?')}</strong><div class="if-eval" id="ifTempEval"></div><span class="if-badge" id="ifTempTruth"></span></div>
+        <div class="if-question"><strong>${tr('La velocitat supera els 120 km/h?|¿La velocidad supera los 120 km/h?|Is the speed above 120 km/h?')}</strong><div class="if-eval" id="ifSpeedEval"></div><span class="if-badge" id="ifSpeedTruth"></span></div>
         <div class="if-down" aria-hidden="true">↓</div>
         <div class="if-branches">
-          <div class="if-branch" id="ifTempYes"><span class="if-badge" data-state="true">${yes}</span><strong>IF</strong><span>${tr('Encén el ventilador|Encender el ventilador|Turn on the fan')}</span><span id="ifTempYesNote" class="if-badge"></span></div>
-          <div class="if-branch" id="ifTempNo"><span class="if-badge" data-state="false">${no}</span><strong>${tr('Cap acció|Ninguna acción|No action')}</strong><span>${tr('Manté el seu estat|Mantiene su estado|Keeps its state')}</span><span id="ifTempNoNote" class="if-badge"></span></div>
+          <div class="if-branch" id="ifSpeedYes"><span class="if-badge" data-state="true">${yes}</span><strong>IF</strong><span>${tr('Emetre un xiulet breu|Emitir un pitido breve|Give a short beep')}</span><span id="ifSpeedYesNote" class="if-badge"></span></div>
+          <div class="if-branch" id="ifSpeedNo"><span class="if-badge" data-state="false">${no}</span><strong>${tr('Cap acció|Ninguna acción|No action')}</strong><span>${tr('No emet cap xiulet|No emite ningún pitido|No beep')}</span><span id="ifSpeedNoNote" class="if-badge"></span></div>
         </div>
-        <p id="ifTempMessage" class="if-message" aria-live="polite"></p>
-        <p class="if-example">${tr('Prova a pujar fins a 31 °C i tornar a 29 °C. Un if sense else no apaga el ventilador automàticament.|Prueba a subir a 31 °C y volver a 29 °C. Un if sin else no apaga el ventilador automáticamente.|Raise the temperature to 31 °C and then lower it to 29 °C. An if without else does not automatically turn off the fan.')}</p>
+        <div class="if-checkrow"><span class="if-checkdot" id="ifCheckDot" aria-hidden="true"></span><strong>${tr('Comprovació automàtica cada 1 s|Comprobación automática cada 1 s|Automatic check every 1 s')}</strong></div>
+        <p class="if-example" id="ifCheckCount"></p>
+        <p id="ifSpeedMessage" class="if-message" aria-live="polite"></p>
+        <p class="if-example">${tr('Prova 121 km/h, espera uns segons i baixa a 120 km/h. El programa torna a comprovar la condició a cada volta del bucle.|Prueba 121 km/h, espera unos segundos y baja a 120 km/h. El programa vuelve a comprobar la condición en cada vuelta del bucle.|Try 121 km/h, wait a few seconds and lower it to 120 km/h. The program checks the condition again on every iteration of the loop.')}</p>
       </div>
     </div>
-    <div class="if-challenge"><h3>${answer}</h3><p>${tr('El ventilador està encès. Si la temperatura baixa a 25 °C, què passa?|El ventilador está encendido. Si la temperatura baja a 25 °C, ¿qué ocurre?|The fan is on. If the temperature falls to 25 °C, what happens?')}</p>${options('ifQuiz1',[tr('S’apaga|Se apaga|It turns off'),tr('Continua encès|Sigue encendido|It stays on')])}</div>
-    ${codePanel('ifFan',tr('Fem servir el LED integrat del pin 13 per representar el ventilador. La temperatura és una dada de prova, no una lectura d’un sensor.|Usamos el LED integrado del pin 13 para representar el ventilador. La temperatura es un dato de prueba, no una lectura de un sensor.|We use the built-in LED on pin 13 to represent the fan. The temperature is a test value, not a sensor reading.'))}
+    <div class="if-challenge"><h3>${answer}</h3><p>${tr('En tres comprovacions consecutives, la velocitat és de 125, 120 i 130 km/h. Quants avisos s’emeten?|En tres comprobaciones consecutivas, la velocidad es de 125, 120 y 130 km/h. ¿Cuántos avisos se emiten?|In three consecutive checks, the speed is 125, 120 and 130 km/h. How many warnings are emitted?')}</p>${options('ifQuiz1',[tr('Un|Uno|One'),tr('Dos|Dos|Two'),tr('Tres|Tres|Three')])}</div>
+    ${codePanel('ifSpeed',tr('La velocitat és una dada de prova. Un brunzidor passiu compatible al pin 8 emet un xiulet de 200 ms. delay(1000) fa que es comprovi la condició aproximadament cada segon.|La velocidad es un dato de prueba. Un buzzer pasivo compatible en el pin 8 emite un pitido de 200 ms. delay(1000) hace que se compruebe la condición aproximadamente cada segundo.|The speed is a test value. A compatible passive buzzer on pin 8 emits a 200 ms beep. delay(1000) causes the condition to be checked approximately every second.'))}
   </section>
   <section class="if-lesson">
     <div class="if-cardhead"><code>IF / ELSE</code><h2>${tr('Dues alternatives|Dos alternativas|Two alternatives')}</h2></div>
@@ -482,23 +517,59 @@ function renderIfLab(titles) {
     $(id).classList.toggle('active',active);
     badge(note,active?(empty?none:run):notRun,active?'true':'skip');
   }
-  let fan=false;
-  function drawTemp(){
-    const t=Number($('ifTemp').value), cond=t>30;
-    if(cond) fan=true;
-    $('ifTempValue').textContent=t+' °C'; $('ifTempEval').textContent=t+' > 30';
-    badge('ifTempTruth',cond?yes:no,String(cond));
-    $('ifFan').classList.toggle('running',fan);
-    $('ifFanState').textContent=fan?enc:apa;
-    branch('ifTempYes','ifTempYesNote',cond);
-    branch('ifTempNo','ifTempNoNote',!cond,true);
-    $('ifTempMessage').textContent=cond?tr('La condició és certa: el ventilador s’encén.|La condición es verdadera: el ventilador se enciende.|The condition is true: the fan turns on.'):fan?tr('La condició és falsa: no s’executa cap instrucció. El ventilador continua encès.|La condición es falsa: no se ejecuta ninguna instrucción. El ventilador sigue encendido.|The condition is false: no instruction runs. The fan stays on.'):tr('La condició és falsa: no s’executa cap instrucció. El ventilador continua apagat.|La condición es falsa: no se ejecuta ninguna instrucción. El ventilador sigue apagado.|The condition is false: no instruction runs. The fan stays off.');
-    $('ifFanCode').textContent='int TEMPERATURA = '+t+';\n\nvoid setup() {\n  pinMode(13, OUTPUT);\n  digitalWrite(13, LOW);\n}\n\nvoid loop() {\n  if (TEMPERATURA > 30) {\n    digitalWrite(13, HIGH);\n  }\n}';
-    $('ifFanCopy').textContent=copy;
+  let checks=0,lastCondition=null,speedAudio=null, soundOn=false;
+  function showSpeed(){
+    const v=Number($('ifSpeed').value);
+    $('ifSpeedValue').textContent=v;
+    $('ifSpeedFill').style.width=(v/180*100)+'%';
+    $('ifSpeedGauge').classList.toggle('over',v>120);
+    $('ifSpeedCode').textContent='int VELOCIDAD = '+v+';\n\nvoid setup() {\n  pinMode(8, OUTPUT);\n}\n\nvoid loop() {\n  if (VELOCIDAD > 120) {\n    tone(8, 1000, 200);\n  }\n  delay(1000);\n}';
+    $('ifSpeedCopy').textContent=copy;
   }
-  $('ifTemp').oninput=drawTemp;
-  $('ifResetTemp').onclick=()=>{fan=false;$('ifTemp').value=25;drawTemp()};
-  app.querySelectorAll('[data-temp]').forEach(b=>b.onclick=()=>{$('ifTemp').value=b.dataset.temp;drawTemp()});
+  function beep(){
+    if(!soundOn||!speedAudio||speedAudio.state!=='running')return;
+    try {
+      const o=speedAudio.createOscillator(),g=speedAudio.createGain(),now=speedAudio.currentTime;
+      o.type='sine';o.frequency.value=1000;g.gain.setValueAtTime(0.06,now);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.19);
+      o.connect(g);g.connect(speedAudio.destination);o.start(now);o.stop(now+0.2);
+    } catch(e){}
+  }
+  function pulse(id){
+    const el=$(id);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+  }
+  function checkSpeed(){
+    const v=Number($('ifSpeed').value), cond=v>120;
+    checks++;
+    $('ifSpeedEval').textContent=v+' > 120';
+    badge('ifSpeedTruth',cond?yes:no,String(cond));
+    branch('ifSpeedYes','ifSpeedYesNote',cond);
+    branch('ifSpeedNo','ifSpeedNoNote',!cond,true);
+    if(lastCondition!==cond){
+      $('ifSpeedMessage').textContent=cond?tr('La condició és certa: s’emet un avís a cada comprovació.|La condición es verdadera: se emite un aviso en cada comprobación.|The condition is true: a warning is emitted on each check.'):tr('La condició és falsa: no s’emet cap avís, però el programa continua comprovant-la.|La condición es falsa: no se emite ningún aviso, pero el programa sigue comprobándola.|The condition is false: no warning is emitted, but the program keeps checking.');
+      lastCondition=cond;
+    }
+    $('ifCheckCount').textContent=tr('Comprovacions|Comprobaciones|Checks')+': '+checks+' · '+tr('Última velocitat llegida|Última velocidad leída|Last speed checked')+': '+v+' km/h';
+    pulse('ifCheckDot');
+    $('ifSpeedSignal').classList.remove('pulse');
+    if(cond){pulse('ifSpeedSignal');beep()}
+  }
+  $('ifSpeed').oninput=showSpeed;
+  app.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{$('ifSpeed').value=b.dataset.speed;showSpeed()});
+  $('ifResetSpeed').onclick=()=>{$('ifSpeed').value=100;checks=0;lastCondition=null;showSpeed();checkSpeed()};
+  $('ifSpeedSound').onclick=async()=>{
+    if(soundOn){soundOn=false;$('ifSpeedSound').setAttribute('aria-pressed','false');$('ifSpeedSound').textContent=tr('Activa el so|Activar sonido|Enable sound');$('ifSpeedSoundNote').textContent=tr('L’avís visual funciona encara que el so estigui desactivat.|El aviso visual funciona aunque el sonido esté desactivado.|The visual warning works even when sound is disabled.');return}
+    try {
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)throw Error('audio');
+      if(!speedAudio)speedAudio=new AC();
+      await speedAudio.resume();
+      if(!$('ifSpeedSound'))return;
+      soundOn=true;$('ifSpeedSound').setAttribute('aria-pressed','true');$('ifSpeedSound').textContent=tr('Desactiva el so|Desactivar sonido|Disable sound');
+      $('ifSpeedSoundNote').textContent=tr('L’avís visual i el so coincideixen en cada comprovació.|El aviso visual y el sonido coinciden en cada comprobación.|The visual warning and sound occur together on each check.');
+    }catch(e){if($('ifSpeedSoundNote'))$('ifSpeedSoundNote').textContent=tr('El navegador no ha pogut activar el so. L’avís visual continua funcionant.|El navegador no ha podido activar el sonido. El aviso visual sigue funcionando.|The browser could not enable sound. The visual warning still works.')}
+  };
+  endParking=()=>{clearInterval(timer);soundOn=false;if(speedAudio)try{speedAudio.close().catch(()=>{})}catch(e){}};
   function drawWeather(rain){
     $('ifSun').setAttribute('aria-pressed',String(!rain));$('ifRain').setAttribute('aria-pressed',String(rain));
     $('ifWeatherScene').classList.toggle('rain',rain);
@@ -541,16 +612,16 @@ function renderIfLab(titles) {
       $(id+'Result').textContent=(k===correct?tr('Correcte!|¡Correcto!|Correct!'):tr('Revisa la condició.|Revisa la condición.|Check the condition.'))+' '+feedback;
     });
   }
-  quiz('ifQuiz1',1,tr('Un if sense else no fa res quan la condició és falsa: el ventilador manté l’estat anterior.|Un if sin else no hace nada cuando la condición es falsa: el ventilador mantiene el estado anterior.|An if without else does nothing when the condition is false: the fan keeps its previous state.'));
+  quiz('ifQuiz1',1,tr('125 > 120 i 130 > 120 són certes. 120 > 120 és falsa. Dos avisos, un a cada comprovació certa.|125 > 120 y 130 > 120 son verdaderas. 120 > 120 es falsa. Dos avisos, uno en cada comprobación verdadera.|125 > 120 and 130 > 120 are true. 120 > 120 is false. Two warnings, one on each true check.'));
   quiz('ifQuiz2',1,tr('L’else s’executa quan la condició de l’if és falsa.|El else se ejecuta cuando la condición del if es falsa.|The else branch runs when the if condition is false.'));
   quiz('ifQuiz3',0,tr('15 ≤ 20 és cert. No es comprova l’else if.|15 ≤ 20 es verdadero. No se comprueba el else if.|15 ≤ 20 is true. The else if is not checked.'));
-  ['ifFan','ifRain','ifDist'].forEach(id=>$(id+'Copy').onclick=async()=>{
+  ['ifSpeed','ifRain','ifDist'].forEach(id=>$(id+'Copy').onclick=async()=>{
     let ok=false;
     try{await navigator.clipboard.writeText($(id+'Code').textContent);ok=true}
     catch(e){const r=document.createRange();r.selectNodeContents($(id+'Code'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
     $(id+'Copy').textContent=ok?tr('Copiat ✓|Copiado ✓|Copied ✓'):'Ctrl + C';
   });
-  drawTemp();drawWeather(false);drawDistance();
+  showSpeed();checkSpeed();timer=setInterval(checkSpeed,1000);drawWeather(false);drawDistance();
 }
 
 function content(){
