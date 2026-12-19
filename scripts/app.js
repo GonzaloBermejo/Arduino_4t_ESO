@@ -289,6 +289,270 @@ function ioGlossaryGraphic(term){
  const alt=input?T('Fletxa del teclat cap a l’ordinador.|Flecha del teclado hacia el ordenador.|Arrow from the keyboard to the computer.'):T('Fletxa de l’ordinador cap a la impressora.|Flecha del ordenador hacia la impresora.|Arrow from the computer to the printer.');
  return `<span style="display:block;margin:12px 0;max-width:530px;background:white;border:1px solid #dce3dd;border-radius:10px;overflow:hidden"><span style="display:block;position:relative;overflow:hidden;aspect-ratio:3/1"><img src="${ioGlossaryImage}" alt="${alt}" loading="lazy" decoding="async" style="position:absolute;display:block;width:100%;height:auto;max-width:none;left:0;top:${input?'0':'-100%'};border-radius:0;margin:0"></span><span style="display:block;padding:8px 10px;font-size:13px;font-weight:600;line-height:1.4;color:#164d49;text-align:center;background:#edf5f2">${label}</span></span>`
 }
+function renderIfLab(titles) {
+  const tr = T;
+  const yes = tr('CERT|VERDADERO|TRUE'), no = tr('FALS|FALSO|FALSE');
+  const enc = tr('Encès|Encendido|On'), apa = tr('Apagat|Apagado|Off');
+  const codeTitle = tr('Veure l’equivalent en Arduino|Ver su equivalente en código Arduino|See the Arduino code equivalent');
+  const copy = tr('Copia el codi|Copiar código|Copy code');
+  const answer = tr('Comprova la teva predicció|Comprueba tu predicción|Check your prediction');
+  const options = (id,values) => '<div class="if-choices" id="'+id+'">'+values.map((v,j)=>'<button type="button" data-choice="'+j+'" aria-pressed="false">'+v+'</button>').join('')+'</div><p class="if-feedback" id="'+id+'Result" aria-live="polite"></p>';
+  const codePanel = (id,context) => '<details class="if-code"><summary>'+codeTitle+'</summary><p>'+context+'</p><pre id="'+id+'Code"></pre><button type="button" id="'+id+'Copy">'+copy+'</button></details>';
+  app.innerHTML = `
+<style>
+.iflab{--ink:#142f32;--teal:#006c64;--line:#dce7e1;--muted:#52666b}
+.iflab .if-nav{display:flex;gap:8px;flex-wrap:wrap}
+.iflab .if-nav a{background:#edf2ed;padding:8px 13px;border-radius:9px}
+.iflab .if-nav a[aria-current]{background:var(--teal);color:white}
+.iflab .if-intro{max-width:780px;font-size:18px;color:var(--muted)}
+.iflab section.if-lesson{margin:22px 0;padding:24px;border:1px solid #d5e0da;border-radius:18px}
+.iflab .if-cardhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.iflab .if-cardhead h2{margin:0;font:700 26px/1.2 system-ui,sans-serif;letter-spacing:-.03em}
+.iflab .if-cardhead code{font:700 15px/1.2 monospace;color:#006c64;background:#e6f4ec;padding:7px 10px;border-radius:7px}
+.iflab .if-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.iflab .if-control{background:#f3f7f4;padding:18px;border-radius:12px;min-width:0}
+.iflab .if-control label{display:block;font-weight:650}
+.iflab .if-value{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.iflab .if-value output{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;color:#006c64}
+.iflab .if-scale{display:flex;justify-content:space-between;gap:4px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.iflab .if-example{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.iflab .if-quick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.iflab .if-quick button{font-size:14px;padding:7px 10px}
+.iflab .if-question{background:#e5f1ee;border:1px solid #cce3da;border-radius:12px;padding:12px 15px;text-align:center}
+.iflab .if-question strong{display:block;font-size:19px}
+.iflab .if-question .if-eval{font:700 16px/1.5 monospace;margin:5px 0}
+.iflab .if-badge{display:inline-block;font:750 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;border-radius:100px;padding:6px 9px;background:#e9eeeb;color:#45574f;white-space:normal;max-width:100%}
+.iflab .if-badge[data-state=true]{background:#c6efd7;color:#145333}
+.iflab .if-badge[data-state=false]{background:#ffe5dc;color:#813723}
+.iflab .if-badge[data-state=skip]{background:#edf0ee;color:#52666b}
+.iflab .if-down{text-align:center;font-size:23px;line-height:1.3;color:#78958a}
+.iflab .if-branches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.iflab .if-branch{border:2px solid #e0e7e2;border-radius:12px;padding:13px;min-width:0;background:white;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
+.iflab .if-branch.active{border-color:#00867e;background:#f0faf4;box-shadow:0 0 0 1px #00867e1c}
+.iflab .if-branch strong{font-size:15px}
+.iflab .if-branch .if-emoji{font-size:36px;line-height:1.3}
+.iflab .if-fan-unit{display:flex;align-items:center;gap:18px;padding:16px 0;flex-wrap:wrap}
+.iflab .if-fan{width:91px;height:91px;border-radius:50%;border:5px solid #436766;background:#e1ebe5;position:relative;display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 0 0 3px #fff}
+.iflab .if-rotor{width:72px;height:72px;position:relative}
+.iflab .if-blade{position:absolute;left:34px;top:6px;width:25px;height:32px;border-radius:80% 36% 58% 20%;background:#78908d;transform-origin:2px 30px}
+.iflab .if-blade:nth-child(2){transform:rotate(120deg)}
+.iflab .if-blade:nth-child(3){transform:rotate(240deg)}
+.iflab .if-hub{position:absolute;left:28px;top:28px;width:16px;height:16px;border:3px solid #315451;background:#c3d4ca;border-radius:50%}
+.iflab .if-fan.running{background:#c9efda;border-color:#087a62}
+.iflab .if-fan.running .if-blade{background:#00867e}
+.iflab .if-fan.running .if-rotor{animation:iflabspin .8s linear infinite}
+@keyframes iflabspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.iflab .if-fan.running .if-rotor{animation:none}}
+.iflab .if-device-name{font-weight:700;font-size:18px;margin:0 0 4px}
+.iflab .if-device-state{font-size:16px;color:var(--muted)}
+.iflab .if-message{margin:12px 0 0;font-size:15px;line-height:1.5}
+.iflab .if-weather{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.iflab .if-weather button{border:2px solid transparent;background:#e6ede8;color:var(--ink);white-space:normal;display:grid;justify-items:center;gap:6px;padding:11px 6px}
+.iflab .if-weather button[aria-pressed=true]{border-color:#00867e;background:#d6f1e4;color:#123c33}
+.iflab .if-weather .if-emoji{font-size:31px;line-height:1.2}
+.iflab .if-weather-scene{margin-top:15px;border-radius:12px;text-align:center;padding:15px;background:#e5f0e2}
+.iflab .if-weather-scene.rain{background:#dce9ef}
+.iflab .if-weather-scene .if-emoji{font-size:44px;line-height:1.2}
+.iflab .if-weather-scene p{margin:6px 0 0;font-weight:700}
+.iflab .if-bar{display:flex;height:15px;border-radius:100px;position:relative;margin:19px 0 8px;background:linear-gradient(to right,#cf4447 0 12.16%,#e0ad36 12.16% 66.22%,#209670 66.22% 100%)}
+.iflab .if-pointer{position:absolute;top:-5px;height:25px;width:3px;border-radius:2px;background:#112e33;transform:translateX(-1px);outline:2px solid white}
+.iflab .if-zones{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
+.iflab .if-zone-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.iflab .if-lights{margin:14px 0;background:#173c40;padding:13px;border-radius:13px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;color:#e3f5ef;text-align:center}
+.iflab .if-light{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.iflab .if-light .bulb{display:block;width:40px;height:40px;border-radius:50%;border:3px solid #0e292c;background:var(--lamp);opacity:.28;box-shadow:inset 0 -7px 9px #0005}
+.iflab .if-light.active .bulb{opacity:1;box-shadow:0 0 16px var(--lamp),inset 0 -7px 9px #0002}
+.iflab .if-light small{color:#e3f5ef;font:650 11px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.iflab .if-chain{display:grid;gap:8px}
+.iflab .if-chain-row{padding:10px 12px;border:2px solid #e2e8e4;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center}
+.iflab .if-chain-row.active{border-color:#00867e;background:#edf9f1}
+.iflab .if-chain-row strong{display:block;font-size:15px}
+.iflab .if-chain-row .if-test{font:13px/1.5 monospace;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.iflab .if-chain-row .if-result{font-size:13px;grid-column:1/-1;color:var(--muted)}
+.iflab .if-chain-row.active .if-result{font-weight:700;color:#205d44}
+.iflab .if-challenge{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.iflab .if-challenge h3{margin:0 0 8px;font-size:17px}
+.iflab .if-challenge p{margin-bottom:8px}
+.iflab .if-choices{display:flex;gap:8px;flex-wrap:wrap}
+.iflab .if-choices button{font-size:14px;border:1px solid #d8e2db;text-align:left;white-space:normal}
+.iflab .if-choices button.good{background:#c6efd7;color:#164b30;border-color:#7fc89d}
+.iflab .if-choices button.bad{background:#ffe5dc;color:#813723;border-color:#e8a68d}
+.iflab .if-feedback{margin:8px 0 0;font-size:14px;color:#3d5a50}
+.iflab .if-feedback:empty{display:none}
+.iflab .if-code{margin:17px 0 0;border-radius:10px;background:#f5f8f5;padding:13px 15px}
+.iflab .if-code summary{color:#006c64;font-size:15px}
+.iflab .if-code p{font-size:14px;color:var(--muted);margin:10px 0}
+.iflab .if-code pre{margin:12px 0;font-size:14px;white-space:pre;overflow-x:auto;max-height:none}
+.iflab button:focus-visible,.iflab input:focus-visible,.iflab a:focus-visible,.iflab summary:focus-visible{outline:3px solid #1c9989;outline-offset:3px}
+@media(max-width:730px){.iflab .if-split{grid-template-columns:1fr;gap:14px}.iflab section.if-lesson{padding:17px}.iflab .if-cardhead h2{font-size:22px}}
+@media(max-width:370px){.iflab .if-branch{padding:7px}.iflab .if-chain-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="iflab">
+  <div class="if-nav"><a href="#14">${titles[14]}</a><a href="#15" aria-current="page">${titles[15]}</a></div>
+  <h1>${tr('Prendre decisions amb IF|Tomar decisiones con IF|Making decisions with IF')}</h1>
+  <p class="if-intro">${tr('Una condició és una pregunta que es pot respondre amb cert o fals. Prova tres situacions i observa quan s’executa una acció.|Una condición es una pregunta que puede responderse con verdadero o falso. Prueba tres situaciones y observa cuándo se ejecuta una acción.|A condition is a question that can be answered true or false. Try three situations and see when an action is executed.')}</p>
+  <section class="if-lesson">
+    <div class="if-cardhead"><code>IF</code><h2>${tr('Una condició, una acció|Una condición, una acción|One condition, one action')}</h2></div>
+    <p>${tr('Si la temperatura supera els 30 °C, encenem el ventilador.|Si la temperatura supera los 30 °C, encendemos el ventilador.|If the temperature rises above 30 °C, turn on the fan.')}</p>
+    <div class="if-split">
+      <div class="if-control">
+        <div class="if-value"><label for="ifTemp">${tr('Temperatura|Temperatura|Temperature')}</label><output id="ifTempValue" for="ifTemp">25 °C</output></div>
+        <input type="range" min="15" max="45" value="25" step="1" id="ifTemp">
+        <div class="if-scale"><span>15 °C</span><span>30 °C</span><span>45 °C</span></div>
+        <div class="if-quick">${[29,30,31].map(v=>'<button type="button" data-temp="'+v+'">'+v+' °C</button>').join('')}</div>
+        <div class="if-fan-unit">
+          <div class="if-fan" id="ifFan" aria-hidden="true"><div class="if-rotor"><i class="if-blade"></i><i class="if-blade"></i><i class="if-blade"></i><i class="if-hub"></i></div></div>
+          <div><p class="if-device-name">${tr('Ventilador|Ventilador|Fan')}</p><span class="if-device-state" id="ifFanState" aria-live="polite"></span></div>
+        </div>
+        <button type="button" id="ifResetTemp">${tr('Reinicia l’exemple|Reiniciar ejemplo|Reset example')}</button>
+      </div>
+      <div>
+        <div class="if-question"><strong>${tr('La temperatura supera els 30 °C?|¿La temperatura supera los 30 °C?|Is the temperature above 30 °C?')}</strong><div class="if-eval" id="ifTempEval"></div><span class="if-badge" id="ifTempTruth"></span></div>
+        <div class="if-down" aria-hidden="true">↓</div>
+        <div class="if-branches">
+          <div class="if-branch" id="ifTempYes"><span class="if-badge" data-state="true">${yes}</span><strong>IF</strong><span>${tr('Encén el ventilador|Encender el ventilador|Turn on the fan')}</span><span id="ifTempYesNote" class="if-badge"></span></div>
+          <div class="if-branch" id="ifTempNo"><span class="if-badge" data-state="false">${no}</span><strong>${tr('Cap acció|Ninguna acción|No action')}</strong><span>${tr('Manté el seu estat|Mantiene su estado|Keeps its state')}</span><span id="ifTempNoNote" class="if-badge"></span></div>
+        </div>
+        <p id="ifTempMessage" class="if-message" aria-live="polite"></p>
+        <p class="if-example">${tr('Prova a pujar fins a 31 °C i tornar a 29 °C. Un if sense else no apaga el ventilador automàticament.|Prueba a subir a 31 °C y volver a 29 °C. Un if sin else no apaga el ventilador automáticamente.|Raise the temperature to 31 °C and then lower it to 29 °C. An if without else does not automatically turn off the fan.')}</p>
+      </div>
+    </div>
+    <div class="if-challenge"><h3>${answer}</h3><p>${tr('El ventilador està encès. Si la temperatura baixa a 25 °C, què passa?|El ventilador está encendido. Si la temperatura baja a 25 °C, ¿qué ocurre?|The fan is on. If the temperature falls to 25 °C, what happens?')}</p>${options('ifQuiz1',[tr('S’apaga|Se apaga|It turns off'),tr('Continua encès|Sigue encendido|It stays on')])}</div>
+    ${codePanel('ifFan',tr('Fem servir el LED integrat del pin 13 per representar el ventilador. La temperatura és una dada de prova, no una lectura d’un sensor.|Usamos el LED integrado del pin 13 para representar el ventilador. La temperatura es un dato de prueba, no una lectura de un sensor.|We use the built-in LED on pin 13 to represent the fan. The temperature is a test value, not a sensor reading.'))}
+  </section>
+  <section class="if-lesson">
+    <div class="if-cardhead"><code>IF / ELSE</code><h2>${tr('Dues alternatives|Dos alternativas|Two alternatives')}</h2></div>
+    <p>${tr('Si plou, agafem el paraigua. Si no plou, sortim sense paraigua.|Si llueve, cogemos el paraguas. Si no llueve, salimos sin paraguas.|If it rains, take an umbrella. Otherwise, go out without one.')}</p>
+    <div class="if-split">
+      <div class="if-control">
+        <p><strong>${tr('Quin temps fa?|¿Qué tiempo hace?|What is the weather like?')}</strong></p>
+        <div class="if-weather">
+          <button type="button" id="ifSun" aria-pressed="true"><span class="if-emoji" aria-hidden="true">☀️</span>${tr('No plou|No llueve|No rain')}</button>
+          <button type="button" id="ifRain" aria-pressed="false"><span class="if-emoji" aria-hidden="true">🌧️</span>${tr('Plou|Llueve|Raining')}</button>
+        </div>
+        <div class="if-weather-scene" id="ifWeatherScene"><span class="if-emoji" id="ifWeatherIcon" aria-hidden="true"></span><p id="ifWeatherAction" aria-live="polite"></p></div>
+      </div>
+      <div>
+        <div class="if-question"><strong>${tr('Plou?|¿Llueve?|Is it raining?')}</strong><span class="if-badge" id="ifWeatherTruth"></span></div>
+        <div class="if-down" aria-hidden="true">↓</div>
+        <div class="if-branches">
+          <div class="if-branch" id="ifRainBranch"><span class="if-badge" data-state="true">${yes}</span><strong>IF</strong><span class="if-emoji" aria-hidden="true">☂️</span><span>${tr('Agafar el paraigua|Coger el paraguas|Take an umbrella')}</span><span class="if-badge" id="ifRainNote"></span></div>
+          <div class="if-branch" id="ifSunBranch"><span class="if-badge" data-state="false">${no}</span><strong>ELSE</strong><span class="if-emoji" aria-hidden="true">🚶</span><span>${tr('Sortir sense paraigua|Salir sin paraguas|Go out without an umbrella')}</span><span class="if-badge" id="ifSunNote"></span></div>
+        </div>
+        <p class="if-message" id="ifWeatherMessage" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="if-challenge"><h3>${answer}</h3><p>${tr('Si la condició de l’if és falsa, quin bloc s’executa?|Si la condición del if es falsa, ¿qué bloque se ejecuta?|If the if condition is false, which block runs?')}</p>${options('ifQuiz2',['if','else',tr('Cap dels dos|Ninguno de los dos|Neither')])}</div>
+    ${codePanel('ifRain',tr('Al projecte 2 substituïm la pregunta «Plou?» per «El polsador està premut?». Amb la resistència pull-down, el pin 2 llegeix HIGH si premem el polsador i LOW si no. El LED del pin 3 representa l’acció escollida.|En el proyecto 2 sustituimos la pregunta «¿Llueve?» por «¿Está pulsado el botón?». Con la resistencia pull-down, el pin 2 lee HIGH si pulsamos el botón y LOW si no. El LED del pin 3 representa la acción elegida.|In project 2 we replace “Is it raining?” with “Is the button pressed?”. With the pull-down resistor, pin 2 reads HIGH when pressed and LOW otherwise. The LED on pin 3 represents the chosen action.'))}
+  </section>
+  <section class="if-lesson">
+    <div class="if-cardhead"><code>IF / ELSE IF / ELSE</code><h2>${tr('Diverses alternatives|Varias alternativas|Several alternatives')}</h2></div>
+    <p>${tr('Triem una llum d’avís segons la distància d’un obstacle. Les condicions es comproven de dalt a baix.|Elegimos una luz de aviso según la distancia de un obstáculo. Las condiciones se comprueban de arriba abajo.|Choose a warning light based on the distance to an obstacle. Conditions are checked from top to bottom.')}</p>
+    <div class="if-split">
+      <div class="if-control">
+        <div class="if-value"><label for="ifDistance">${tr('Distància a l’obstacle|Distancia al obstáculo|Distance to obstacle')}</label><output id="ifDistanceValue" for="ifDistance">35 cm</output></div>
+        <input type="range" min="2" max="150" value="35" step="1" id="ifDistance">
+        <div class="if-scale"><span>2 cm</span><span>150 cm</span></div>
+        <div class="if-bar" aria-hidden="true"><span class="if-pointer" id="ifDistancePointer"></span></div>
+        <div class="if-zones">
+          <span><i class="if-zone-dot" style="background:#cf4447"></i>≤ 20 cm</span><span><i class="if-zone-dot" style="background:#e0ad36"></i>21–100 cm</span><span><i class="if-zone-dot" style="background:#209670"></i>&gt; 100 cm</span>
+        </div>
+        <div class="if-quick">${[15,20,21,100,101].map(v=>'<button type="button" data-distance="'+v+'">'+v+' cm</button>').join('')}</div>
+        <div class="if-lights">
+          ${[tr('Vermell|Rojo|Red'),tr('Ambre|Ámbar|Amber'),tr('Verd|Verde|Green')].map((name,j)=>'<div class="if-light" id="ifLight'+j+'" style="--lamp:'+['#ff5545','#ffbf30','#16bd79'][j]+'"><i class="bulb" aria-hidden="true"></i><strong>'+name+'</strong><span id="ifLightState'+j+'"></span></div>').join('')}
+        </div>
+      </div>
+      <div>
+        <div class="if-chain">
+          <div class="if-chain-row" id="ifChain0"><div><strong>IF · ${tr('Distància ≤ 20 cm|Distancia ≤ 20 cm|Distance ≤ 20 cm')}</strong><div class="if-test" id="ifChainTest0"></div></div><span class="if-badge" id="ifChainBadge0"></span><div class="if-result" id="ifChainResult0"></div></div>
+          <div class="if-chain-row" id="ifChain1"><div><strong>ELSE IF · ${tr('Distància ≤ 100 cm|Distancia ≤ 100 cm|Distance ≤ 100 cm')}</strong><div class="if-test" id="ifChainTest1"></div></div><span class="if-badge" id="ifChainBadge1"></span><div class="if-result" id="ifChainResult1"></div></div>
+          <div class="if-chain-row" id="ifChain2"><div><strong>ELSE · ${tr('En els altres casos|En los demás casos|All other cases')}</strong></div><span class="if-badge" id="ifChainBadge2"></span><div class="if-result" id="ifChainResult2"></div></div>
+        </div>
+        <p class="if-message" id="ifDistanceMessage" aria-live="polite"></p>
+        <p class="if-example">${tr('Només s’executa la primera branca que compleix la condició. Si totes són falses, s’executa l’else.|Solo se ejecuta la primera rama cuya condición se cumple. Si todas son falsas, se ejecuta el else.|Only the first branch whose condition is true runs. If all conditions are false, the else branch runs.')}</p>
+      </div>
+    </div>
+    <div class="if-challenge"><h3>${answer}</h3><p>${tr('L’obstacle és a 15 cm. Tot i que 15 també és menor que 100, quin LED s’encén?|El obstáculo está a 15 cm. Aunque 15 también es menor que 100, ¿qué LED se enciende?|The obstacle is 15 cm away. Although 15 is also less than 100, which LED turns on?')}</p>${options('ifQuiz3',[tr('Només el vermell|Solo el rojo|Only red'),tr('Només l’ambre|Solo el ámbar|Only amber'),tr('Vermell i ambre|Rojo y ámbar|Red and amber')])}</div>
+    ${codePanel('ifDist',tr('Tres LED externs amb les seves resistències, als pins 3, 4 i 5. Fem servir la distància seleccionada com a dada de prova; en un muntatge real, el sensor del projecte 4 proporcionaria aquesta dada.|Tres LED externos con sus resistencias, en los pines 3, 4 y 5. Usamos la distancia seleccionada como dato de prueba; en un montaje real, el sensor del proyecto 4 proporcionaría ese dato.|Three external LEDs with their resistors on pins 3, 4 and 5. We use the selected distance as a test value; in a real circuit, the project 4 sensor would provide this reading.'))}
+  </section>
+</div>`;
+  const run = tr('S’executa|Se ejecuta|Runs'), notRun = tr('No s’executa|No se ejecuta|Does not run'), skip = tr('No es comprova|No se comprueba|Not checked'), none = tr('Sense acció|Sin acción|No action');
+  function badge(id, label, state) { $(id).textContent=label; $(id).dataset.state=state; }
+  function branch(id, note, active, empty=false) {
+    $(id).classList.toggle('active',active);
+    badge(note,active?(empty?none:run):notRun,active?'true':'skip');
+  }
+  let fan=false;
+  function drawTemp(){
+    const t=Number($('ifTemp').value), cond=t>30;
+    if(cond) fan=true;
+    $('ifTempValue').textContent=t+' °C'; $('ifTempEval').textContent=t+' > 30';
+    badge('ifTempTruth',cond?yes:no,String(cond));
+    $('ifFan').classList.toggle('running',fan);
+    $('ifFanState').textContent=fan?enc:apa;
+    branch('ifTempYes','ifTempYesNote',cond);
+    branch('ifTempNo','ifTempNoNote',!cond,true);
+    $('ifTempMessage').textContent=cond?tr('La condició és certa: el ventilador s’encén.|La condición es verdadera: el ventilador se enciende.|The condition is true: the fan turns on.'):fan?tr('La condició és falsa: no s’executa cap instrucció. El ventilador continua encès.|La condición es falsa: no se ejecuta ninguna instrucción. El ventilador sigue encendido.|The condition is false: no instruction runs. The fan stays on.'):tr('La condició és falsa: no s’executa cap instrucció. El ventilador continua apagat.|La condición es falsa: no se ejecuta ninguna instrucción. El ventilador sigue apagado.|The condition is false: no instruction runs. The fan stays off.');
+    $('ifFanCode').textContent='int TEMPERATURA = '+t+';\n\nvoid setup() {\n  pinMode(13, OUTPUT);\n  digitalWrite(13, LOW);\n}\n\nvoid loop() {\n  if (TEMPERATURA > 30) {\n    digitalWrite(13, HIGH);\n  }\n}';
+    $('ifFanCopy').textContent=copy;
+  }
+  $('ifTemp').oninput=drawTemp;
+  $('ifResetTemp').onclick=()=>{fan=false;$('ifTemp').value=25;drawTemp()};
+  app.querySelectorAll('[data-temp]').forEach(b=>b.onclick=()=>{$('ifTemp').value=b.dataset.temp;drawTemp()});
+  function drawWeather(rain){
+    $('ifSun').setAttribute('aria-pressed',String(!rain));$('ifRain').setAttribute('aria-pressed',String(rain));
+    $('ifWeatherScene').classList.toggle('rain',rain);
+    $('ifWeatherIcon').textContent=rain?'☂️':'🚶';
+    $('ifWeatherAction').textContent=rain?tr('Sortim amb paraigua|Salimos con paraguas|We go out with an umbrella'):tr('Sortim sense paraigua|Salimos sin paraguas|We go out without an umbrella');
+    badge('ifWeatherTruth',rain?yes:no,String(rain));
+    branch('ifRainBranch','ifRainNote',rain);branch('ifSunBranch','ifSunNote',!rain);
+    $('ifWeatherMessage').textContent=rain?tr('Plou: la condició és certa. S’executa l’if i no l’else.|Llueve: la condición es verdadera. Se ejecuta el if y no el else.|It is raining: the condition is true. The if branch runs, not the else.'):tr('No plou: la condició és falsa. S’executa l’else en lloc de l’if.|No llueve: la condición es falsa. Se ejecuta el else en lugar del if.|It is not raining: the condition is false. The else branch runs instead of the if.');
+  }
+  $('ifRain').onclick=()=>drawWeather(true);$('ifSun').onclick=()=>drawWeather(false);
+  $('ifRainCode').textContent='void setup() {\n  pinMode(2, INPUT);\n  pinMode(3, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(2) == HIGH) {\n    digitalWrite(3, HIGH);\n  } else {\n    digitalWrite(3, LOW);\n  }\n}';
+  const displayNames=[tr('LED vermell|LED rojo|Red LED'),tr('LED ambre|LED ámbar|Amber LED'),tr('LED verd|LED verde|Green LED')];
+  function drawDistance(){
+    const d=Number($('ifDistance').value), j=d<=20?0:d<=100?1:2;
+    $('ifDistanceValue').textContent=d+' cm';$('ifDistancePointer').style.left=((d-2)/148*100)+'%';
+    for(let k=0;k<3;k++){
+      const active=k===j;
+      $('ifLight'+k).classList.toggle('active',active);
+      $('ifLightState'+k).textContent=active?enc:apa;
+      $('ifChain'+k).classList.toggle('active',active);
+      if(k<2) {
+        const skipped=k>j;
+        $('ifChainTest'+k).textContent=skipped?'—':d+' ≤ '+(k===0?20:100);
+        badge('ifChainBadge'+k,skipped?skip:active?yes:no,skipped?'skip':String(active));
+      } else badge('ifChainBadge2',active?run:notRun,active?'true':'skip');
+      $('ifChainResult'+k).textContent=active?run+' · '+displayNames[k]:notRun;
+    }
+    $('ifDistanceMessage').textContent=j===0?tr('La primera condició és certa. Encara que la segona també seria certa, ja no es comprova.|La primera condición es verdadera. Aunque la segunda también sería verdadera, ya no se comprueba.|The first condition is true. Although the second would also be true, it is not checked.'):j===1?tr('La primera condició és falsa i la segona és certa: només s’encén el LED ambre.|La primera condición es falsa y la segunda es verdadera: solo se enciende el LED ámbar.|The first condition is false and the second is true: only the amber LED turns on.'):tr('Les dues condicions són falses: s’executa l’else i s’encén el LED verd.|Las dos condiciones son falsas: se ejecuta el else y se enciende el LED verde.|Both conditions are false: the else branch runs and the green LED turns on.');
+    const write=k=>[3,4,5].map((p,l)=>'    digitalWrite('+p+', '+(l===k?'HIGH':'LOW')+');').join('\n');
+    $('ifDistCode').textContent='int DISTANCIA = '+d+';\n\nvoid setup() {\n  pinMode(3, OUTPUT);\n  pinMode(4, OUTPUT);\n  pinMode(5, OUTPUT);\n}\n\nvoid loop() {\n  if (DISTANCIA <= 20) {\n'+write(0)+'\n  } else if (DISTANCIA <= 100) {\n'+write(1)+'\n  } else {\n'+write(2)+'\n  }\n}';
+    $('ifDistCopy').textContent=copy;
+  }
+  $('ifDistance').oninput=drawDistance;
+  app.querySelectorAll('[data-distance]').forEach(b=>b.onclick=()=>{$('ifDistance').value=b.dataset.distance;drawDistance()});
+  function quiz(id,correct,feedback){
+    const btns=$(id).querySelectorAll('button[data-choice]');
+    btns.forEach((b,k)=>b.onclick=()=>{
+      btns.forEach(o=>{o.classList.remove('good','bad');o.setAttribute('aria-pressed','false')});
+      b.classList.add(k===correct?'good':'bad');b.setAttribute('aria-pressed','true');
+      $(id+'Result').textContent=(k===correct?tr('Correcte!|¡Correcto!|Correct!'):tr('Revisa la condició.|Revisa la condición.|Check the condition.'))+' '+feedback;
+    });
+  }
+  quiz('ifQuiz1',1,tr('Un if sense else no fa res quan la condició és falsa: el ventilador manté l’estat anterior.|Un if sin else no hace nada cuando la condición es falsa: el ventilador mantiene el estado anterior.|An if without else does nothing when the condition is false: the fan keeps its previous state.'));
+  quiz('ifQuiz2',1,tr('L’else s’executa quan la condició de l’if és falsa.|El else se ejecuta cuando la condición del if es falsa.|The else branch runs when the if condition is false.'));
+  quiz('ifQuiz3',0,tr('15 ≤ 20 és cert. No es comprova l’else if.|15 ≤ 20 es verdadero. No se comprueba el else if.|15 ≤ 20 is true. The else if is not checked.'));
+  ['ifFan','ifRain','ifDist'].forEach(id=>$(id+'Copy').onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText($(id+'Code').textContent);ok=true}
+    catch(e){const r=document.createRange();r.selectNodeContents($(id+'Code'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}
+    $(id+'Copy').textContent=ok?tr('Copiat ✓|Copiado ✓|Copied ✓'):'Ctrl + C';
+  });
+  drawTemp();drawWeather(false);drawDistance();
+}
+
 function content(){
 const titles=lines(`Inici|Inicio|Home
 Llum intermitent|Luz intermitente|Blinking LED
@@ -442,7 +706,8 @@ const flag=j=>`<svg width="22" height="15" viewBox="0 0 27 18" style="vertical-a
 $('langs').innerHTML=`<button id="lang" aria-expanded="false">${flag(lang)} ▾</button><div hidden id="menu" style="position:absolute;right:0;top:100%;padding:6px;z-index:5;background:white;box-shadow:0 6px 24px #1233;border-radius:12px">${[0,1,2].map(j=>`<button style="width:100%;white-space:nowrap;text-align:left;margin:2px;background:#edf2ed;color:#153a34" onclick="changeLang(${j})">${flag(j)}</button>`).join('')}</div>`
 $('lang').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('lang').setAttribute('aria-expanded',!$('menu').hidden)}
 $('foot').textContent=T('Digitalització · 4t d’ESO · Web dissenyada per |Digitalización · 4.º de ESO · Web diseñada por |Digital Technology · 4th ESO · Website designed by ')+'Gonzalo Bermejo Miranda'
-if(i===14||i===15){
+if(i===15){renderIfLab(titles);return}
+if(i===14){
 const loop=i===14,btn=T('Polsador|Pulsador|Button'),dist=T('Distància|Distancia|Distance'),yes=T('Cert|Verdadero|True'),no=T('Fals|Falso|False'),on=T('Encès|Encendido|On'),off=T('Apagat|Apagado|Off'),reset=T('Reinicia|Reiniciar|Reset'),step=T('Pas següent|Paso siguiente|Next step'),auto=T('Executa|Ejecutar|Run'),pause=T('Pausa|Pausa|Pause')
 const ops=['<','<=','>','>=','==','!='],testOp=(a,o,b)=>[a<b,a<=b,a>b,a>=b,a===b,a!==b][ops.indexOf(o)]
 const escapeCode=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -517,64 +782,7 @@ $('play').onclick=()=>{if(running)return stop();if(done)return;running=true;$('p
 for(let id of ['start','cmp','end','inc'])$(id).oninput=init
 function preset(a,o,b,d){$('start').value=a;$('cmp').value=o;$('end').value=b;$('inc').value=d;init()}
 $('count').onclick=()=>preset(0,'<',10,1);$('down').onclick=()=>preset(10,'>=',0,-1);$('even').onclick=()=>preset(0,'<=',10,2);$('never').onclick=()=>preset(10,'<',10,1);$('count').onclick()
-}else{
-let mode=0
-function setupIf(m){
-mode=m
-for(let [n,id] of ['sensor','press','multi'].entries())$(id).className=n===m?'primary':''
-$('params').innerHTML=m===1?'<div class="row"><label>'+btn+' '+select('inputIf',[T('Lliure|Suelto|Released'),T('Premut|Pulsado|Pressed')])+'</label><label>if (D2 == '+select('expected',['HIGH','LOW'])+')</label></div>':'<label>'+dist+' · <b id="cm"></b><input type="range" id="inputIf" min="2" max="200" value="100"></label>'+(m===0?'<div class="row"><label>'+condition+' '+select('opIf',ops)+'</label>'+number('limitIf',T('Llindar (cm)|Umbral (cm)|Threshold (cm)'))+'</div>':'')
-if(m===0){$('opIf').value='<=';$('limitIf').value=100}
-$('actions').innerHTML=m===1?button('flip',T('Canvia l’estat|Cambiar estado|Toggle button')):[19,20,21,99,100,101].map(k=>button('cm'+k,k+' cm')).join('')
-if(m===1)$('flip').onclick=()=>{$('inputIf').selectedIndex=1-$('inputIf').selectedIndex;evaluate()}
-else for(let k of [19,20,21,99,100,101])$('cm'+k).onclick=()=>{$('inputIf').value=k;evaluate()}
-for(let id of m===0?['inputIf','opIf','limitIf']:m===1?['inputIf','expected']:['inputIf'])$(id).oninput=evaluate
-$('task').innerHTML=fold([T('Què canvia entre &lt; i &lt;=?|¿Qué cambia entre &lt; y &lt;=?|What changes between &lt; and &lt;=?'),T('Com inverteixes el LED?|¿Cómo inviertes el LED?|How do you invert the LED?'),T('Per què comprovem primer 20 cm?|¿Por qué comprobamos primero 20 cm?|Why test 20 cm first?')][m],[T('Amb 100 cm i un llindar de 100, només &lt;= inclou la igualtat.|Con 100 cm y un umbral de 100, solo &lt;= incluye la igualdad.|At 100 cm with a threshold of 100, only &lt;= includes equality.'),T('Compara amb LOW. La pull-down manté D2 a LOW en repòs.|Compara con LOW. La pull-down mantiene D2 en LOW en reposo.|Compare with LOW. The pull-down keeps D2 LOW at rest.'),T('A 15 cm es compleixen tots dos límits. Només s’executa la primera branca certa.|A 15 cm se cumplen ambos límites. Solo se ejecuta la primera rama verdadera.|At 15 cm both thresholds match. Only the first true branch runs.')][m])
-evaluate()
-}
-function evaluate(){
-let p=mode===1,m=mode===2,x=p?$('inputIf').selectedIndex:+$('inputIf').value,limit=mode===0?+$('limitIf').value:100
-if(!p)$('cm').textContent=x+' cm'
-blocked=mode===0&&(!Number.isInteger(limit)||limit<2||limit>200)
-if(blocked){$('status').textContent=T('Llindar enter de 2 a 200 cm.|Umbral entero de 2 a 200 cm.|Integer threshold from 2 to 200 cm.');for(let id of ['pseudo','logic','monitor','display','state'])$(id).textContent='—';cpp=ino='';source();return}
-let o=p?'==':m?'<=':$('opIf').value,expected=p?($('expected').value==='HIGH'?1:0):m?20:limit
-let name=p?'D2':'cm',value=p?(x?'HIGH':'LOW'):String(x),rhs=p?$('expected').value:expected,first=testOp(x,o,expected),branch=first?0:m&&x<=100?1:m?2:1
-let cond=[name+' '+o+' '+rhs];if(m)cond.push('cm <= 100')
-let values=m?['RED','AMBER','GREEN']:['ON','OFF']
-function program(ar,paint){
-let result='',write=(line,k)=>{result+=(paint?highlight(line,branch===k):line)+'\n'}
-write('  int '+name+' = '+(p&&ar?value:x)+';',-1)
-values.forEach((v,k)=>{
-let expr=cond[k];if(p&&!ar&&expr)expr='D2 == '+expected
-write('  '+(k?'} else ':'')+(expr?'if ('+expr+') ':'')+'{',k)
-if(ar){write('    digitalWrite(3, '+(k===0?'HIGH':'LOW')+');',k);if(m){write('    digitalWrite(4, '+(k===1?'HIGH':'LOW')+');',k);write('    digitalWrite(5, '+(k===2?'HIGH':'LOW')+');',k)}}
-write(ar?'    Serial.println("'+v+'");':'    std::cout << "'+v+'\\n";',k)
-})
-return result+'  }'
-}
-$('logic').innerHTML=program(false,true)
-let si=T('SI|SI|IF'),then=T('ALESHORES|ENTONCES|THEN'),other=T('SI NO|SI NO|ELSE'),endIf=T('FI SI|FIN SI|END IF')
-let subject=p?btn.toLowerCase():dist.toLowerCase()
-const pressed=n=>n?T('premut|pulsado|pressed'):T('lliure|suelto|released')
-let rows=[subject+' ← '+(p?pressed(x):x+' cm'),
-si+' '+subject+' '+rel(o)+' '+(p?pressed(expected):rhs+' cm')+' '+then]
-if(m){
-rows.push('    '+T('ACTIVA només el LED vermell|ACTIVAR solo el LED rojo|TURN ON only the red LED'),
-other+' '+si+' '+subject+' ≤ 100 cm '+then,
-'    '+T('ACTIVA només el LED ambre|ACTIVAR solo el LED ámbar|TURN ON only the amber LED'),
-other,'    '+T('ACTIVA només el LED verd|ACTIVAR solo el LED verde|TURN ON only the green LED'))
-}else rows.push('    '+T('ENCÉN el LED|ENCENDER el LED|TURN ON the LED'),other,'    '+T('APAGA el LED|APAGAR el LED|TURN OFF the LED'))
-rows.push(endIf)
-showPseudo(rows,[1+2*branch,2+2*branch])
-$('state').textContent=(p?'D2 = '+value:x+' cm')+' → '+['if',m?'else if':'else','else'][branch]
-let trace=value+' '+o+' '+rhs+' → '+(first?yes:no)
-if(m)trace+=' · '+(first?T('Segona condició omesa|Segunda condición omitida|Second condition skipped'):x+' <= 100 → '+(x<=100?yes:no))
-$('status').textContent=trace
-$('display').innerHTML=(m?['#ff5545','#ffbf30','#16bd79']:['#ff5545']).map((color,j)=>'<i class="lamp" style="color:'+color+';opacity:'+(branch===j?1:.15)+'"></i>').join('')+' '+(m?[T('Vermell|Rojo|Red'),T('Ambre|Ámbar|Amber'),T('Verd|Verde|Green')][branch]:first?on:off)
-$('monitor').textContent=values[branch]+'\n'+(m?T('LED · D3 vermell, D4 ambre, D5 verd|LED · D3 rojo, D4 ámbar, D5 verde|LEDs · D3 red, D4 amber, D5 green'):p?'D2 = '+value+' · HIGH = 1 · LOW = 0':T('Avís simplificat · LED fix a D3|Aviso simplificado · LED fijo en D3|Simplified alert · steady LED on D3'))
-cpp=full(program(false,false),false);ino=full('  pinMode(3, OUTPUT);\n'+(m?'  pinMode(4, OUTPUT);\n  pinMode(5, OUTPUT);\n':'')+program(true,false),true)
-source()
-}
-$('sensor').onclick=()=>setupIf(0);$('press').onclick=()=>setupIf(1);$('multi').onclick=()=>setupIf(2);setupIf(0)
+
 }
 return}
 
