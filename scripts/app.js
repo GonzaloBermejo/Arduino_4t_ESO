@@ -627,23 +627,23 @@ function renderIfLab(titles) {
 function renderForLab(titles) {
   const tr=T;
   const students=["Lucía","Marc","Alejandro","Júlia","Daniel","Emma","Hugo","Martina","Pau","Sofía","Adrián","Laia","David","Claudia","Nil","Sara","Eric","Alba","Álex","Nora"].map((name,k)=>({num:k+1,name}));
-  const players=[[1,"Joan Garcia"],[2,"João Cancelo"],[3,"Alejandro Balde"],[4,"Brian Fariñas"],[5,"Pau Cubarsí"],[6,"Gavi"],[7,"Fermín López"],[8,"Pedri"],[9,"Gabriel Jesus"],[10,"Lamine Yamal"],[11,"Raphinha"],[12,"Xavi Espart"],[13,"Wojciech Szczęsny"],[14,"Karim Adeyemi"],[15,"Andreas Christensen"],[16,"Rodri"],[17,"Anthony Gordon"],[18,"Gerard Martín"],[19,"Roony Bardghji"],[20,"Dani Olmo"],[21,"Frenkie de Jong"],[22,"Marc Bernal"],[23,"Jules Koundé"],[24,"Eric Garcia"],[25,"Dominik Livaković"],[27,"Jesse Bisiwu"],[29,"Hamza Abdelkarim"]].map(([num,name])=>({num,name}));
+  const players=[[1,"Mar Carrasco"],[2,"Paula Carrasco"],[3,"Simone van de Kraats"],[4,"Ona Jurado"],[5,"Maartje Keuning"],[6,"Nona Pérez"],[7,"Coaner Llorenç"],[8,"Ryann Neushul"],[9,"Isabel Piralkova"],[10,"Paula Camus"],[11,"Paula Crespí"],[12,"Irene González"],[13,"Martina Terré"],[14,"Tara Prentice"]].map(([num,name])=>({num,name}));
   const labels=[tr('Inicialització|Inicialización|Initialisation'),tr('Comprova la condició|Comprueba la condición|Check the condition'),tr('Executa l’acció|Ejecuta la acción|Run the action'),tr('Incrementa i|Incrementa i|Increment i')];
   const next=tr('Següent nom|Siguiente nombre|Next name'), one=tr('Pas següent|Paso siguiente|Next step'), play=tr('Automàtic|Automático|Automatic'), pause=tr('Pausa|Pausa|Pause'), reset=tr('Reinicia|Reiniciar|Reset'), speak=tr('Activa la veu|Activar voz|Enable voice'), mute=tr('Desactiva la veu|Desactivar voz|Disable voice');
   let active=null, voice=false;
   const voiceAvailable=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
-  function card(id,data,football){
+  function card(id,data,waterpolo){
     const n=data.length;
     return `
-    <section class="for-lesson ${football?'for-football':''}" id="${id}Section">
+    <section class="for-lesson ${waterpolo?'for-waterpolo':''}" id="${id}Section">
       <div class="for-head">
-        <h2>${football?tr('Presentació de la plantilla al Camp Nou|Presentación de la plantilla en el Camp Nou|Squad presentation at Camp Nou'):tr('Passem llista|Pasamos lista|Calling the roll')}</h2>
-        <p>${football?tr('Imaginem el locutor que presenta els jugadors un darrere l’altre. Anirà recorrent la llista de la plantilla i anunciarà el dorsal i el nom de cadascun.|Imagina al speaker presentando a los jugadores uno tras otro. Irá recorriendo la lista de la plantilla y anunciando el dorsal y el nombre de cada uno.|Imagine the stadium announcer introducing the players one after another. They go through the squad list announcing each player’s shirt number and name.'):tr('Tenim una classe de 20 alumnes amb noms ficticis. Comencem pel número 1, diem el seu nom i passem al següent.|Tenemos una clase de 20 alumnos con nombres ficticios. Empezamos por el número 1, decimos su nombre y pasamos al siguiente.|We have a class of 20 students with fictional names. Start at number 1, call their name, and go to the next student.')}</p>
-        ${football?'<p class="for-source">'+tr('Plantilla 2026/27, dorsals confirmats el 2/9/2026. |Plantilla 2026/27, dorsales confirmados el 2/9/2026. |2026/27 squad, shirt numbers confirmed on 2 Sep 2026. ')+'<a href="https://www.fcbarcelona.es/es/futbol/primer-equipo/noticias/4570894/los-dorsales-del-primer-equipo-202627-confirmados" target="_blank" rel="noopener noreferrer">'+tr('Font oficial del FC Barcelona|Fuente oficial del FC Barcelona|Official FC Barcelona source')+' ↗</a></p>':''}
+        <h2>${waterpolo?tr('Presentació de l’Astralpool CN Sabadell femení|Presentación del Astralpool CN Sabadell femenino|Introducing the Astralpool CN Sabadell women’s team'):tr('Passem llista|Pasamos lista|Calling the roll')}</h2>
+        <p>${waterpolo?tr('Imaginem el locutor de la piscina que presenta les jugadores de waterpolo abans del partit. Recorre els dorsals de l’1 al 14 i anuncia el dorsal i el nom de cadascuna.|Imagina al speaker de la piscina presentando a las jugadoras de waterpolo antes del partido. Recorre los dorsales del 1 al 14 y anuncia el dorsal y el nombre de cada una.|Imagine the pool announcer introducing the water polo players before the match. They go through cap numbers 1 to 14 and announce each player’s number and name.'):tr('Tenim una classe de 20 alumnes amb noms ficticis. Comencem pel número 1, diem el seu nom i passem al següent.|Tenemos una clase de 20 alumnos con nombres ficticios. Empezamos por el número 1, decimos su nombre y pasamos al siguiente.|We have a class of 20 students with fictional names. Start at number 1, call their name, and go to the next student.')}</p>
+        ${waterpolo?'<p class="for-source">'+tr('Convocatòria oficial de l’Astralpool CN Sabadell – EPlus CN Catalunya (23/10/2026, Can Llong). |Convocatoria oficial del Astralpool CN Sabadell – EPlus CN Catalunya (23/10/2026, Can Llong). |Official match roster for Astralpool CN Sabadell – EPlus CN Catalunya (23 Oct 2026, Can Llong). ')+'<a href="https://rfen.es/especialidades/waterpolo/partido/91860/previa/" target="_blank" rel="noopener noreferrer">'+tr('Font oficial: RFEN|Fuente oficial: RFEN|Official source: RFEN')+' ↗</a></p>':''}
       </div>
       <div class="for-layout">
         <div class="for-roster">
-          <div class="for-statushead"><span>${football?tr('Jugadors presentats|Jugadores presentados|Players announced'):tr('Alumnes cridats|Alumnos llamados|Students called')}</span><strong id="${id}Count">0 / ${n}</strong></div>
+          <div class="for-statushead"><span>${waterpolo?tr('Jugadores presentades|Jugadoras presentadas|Players announced'):tr('Alumnes cridats|Alumnos llamados|Students called')}</span><strong id="${id}Count">0 / ${n}</strong></div>
           <div class="for-progress" role="progressbar" aria-label="${tr('Progrés del bucle|Progreso del bucle|Loop progress')}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="0" id="${id}Progress"><span id="${id}Fill"></span></div>
           <div class="for-now" aria-live="polite">
             <span id="${id}NowLabel"></span>
@@ -652,12 +652,12 @@ function renderForLab(titles) {
           <ol class="for-list">
             ${data.map((r,j)=>'<li id="'+id+'Row'+j+'"><span class="for-number">'+r.num+'</span><span class="for-person">'+r.name+'</span><b class="for-mark" id="'+id+'Mark'+j+'" aria-hidden="true"></b><span class="for-sr" id="'+id+'Sr'+j+'"></span></li>').join('')}
           </ol>
-          ${football?'<p class="for-note">'+tr('El comptador i indica la posició a la llista, no el dorsal. No hi ha cap jugador amb el 26 ni el 28.|El contador i indica la posición en la lista, no el dorsal. No hay jugadores con el 26 ni el 28.|The counter i is the position in the list, not the shirt number. No players wear 26 or 28.')+'</p>':''}
+          ${waterpolo?'<p class="for-note">'+tr('El comptador i representa el dorsal de la jugadora. En aquesta convocatòria tots els dorsals de l’1 al 14 estan assignats.|El contador i representa el dorsal de la jugadora. En esta convocatoria todos los dorsales del 1 al 14 están asignados.|The counter i represents the player’s cap number. In this match roster, every number from 1 to 14 is assigned.')+'</p>':''}
         </div>
         <div class="for-trace">
           <div class="for-codebox">
             <div class="for-codecap"><span>FOR</span><span>${tr('Estructura del bucle|Estructura del bucle|Loop structure')}</span></div>
-            <div class="for-code"><span>for (</span><span id="${id}Code0" class="for-piece">int i = 1</span><span>; </span><span id="${id}Code1" class="for-piece">i &lt;= ${n}</span><span>; </span><span id="${id}Code3" class="for-piece">i++</span><span>) {</span><div class="for-codebody"><span id="${id}Code2" class="for-piece">// ${football?tr('Anuncia el dorsal i el nom|Anunciar dorsal y nombre|Announce number and name'):tr('Digues el nom de l’alumne|Decir el nombre del alumno|Call the student’s name')}</span></div><span>}</span></div>
+            <div class="for-code"><span>for (</span><span id="${id}Code0" class="for-piece">int i = 1</span><span>; </span><span id="${id}Code1" class="for-piece">i &lt;= ${n}</span><span>; </span><span id="${id}Code3" class="for-piece">i++</span><span>) {</span><div class="for-codebody"><span id="${id}Code2" class="for-piece">// ${waterpolo?tr('Anuncia el dorsal i el nom|Anunciar dorsal y nombre|Announce number and name'):tr('Digues el nom de l’alumne|Decir el nombre del alumno|Call the student’s name')}</span></div><span>}</span></div>
           </div>
           <div class="for-counters">
             <div><span>${tr('Comptador|Contador|Counter')}</span><strong id="${id}I">i = —</strong></div>
@@ -670,7 +670,7 @@ function renderForLab(titles) {
             <div class="for-stage" id="${id}Step1"><b>2</b><div><strong>${labels[1]}</strong><span id="${id}TestLine">i ≤ ${n}</span></div></div>
             <div class="for-exit" id="${id}Exit">${tr('Si és falsa → Fi del bucle|Si es falsa → Fin del bucle|If false → End of loop')}</div>
             <div class="for-arrow" aria-hidden="true">↓ ${tr('Si és certa|Si es verdadera|If true')}</div>
-            <div class="for-stage" id="${id}Step2"><b>3</b><div><strong>${labels[2]}</strong><span>${football?tr('Anunciem el jugador|Anunciamos al jugador|Announce the player'):tr('Diem el nom|Decimos el nombre|Call the name')}</span></div></div>
+            <div class="for-stage" id="${id}Step2"><b>3</b><div><strong>${labels[2]}</strong><span>${waterpolo?tr('Anunciem la jugadora|Anunciamos a la jugadora|Announce the player'):tr('Diem el nom|Decimos el nombre|Call the name')}</span></div></div>
             <div class="for-arrow" aria-hidden="true">↓</div>
             <div class="for-stage" id="${id}Step3"><b>4</b><div><strong>${labels[3]}</strong><span>i++ · ${tr('Sumem 1|Sumamos 1|Add 1')}</span></div></div>
             <div class="for-return">↶ ${tr('Torna al pas 2: comprova la condició|Vuelve al paso 2: comprueba la condición|Return to step 2: check the condition')}</div>
@@ -713,11 +713,11 @@ function renderForLab(titles) {
 .forlab .for-list li.called{background:#e2eee6;color:#356451;border-color:#d6e7dc}
 .forlab .for-list li.current{background:#c9eedb;border-color:#00867e;outline:1px solid #00867e;font-weight:650;color:#123e34}
 .forlab .for-list li.current .for-mark{color:#005d50}
-.forlab .for-football .for-roster{background:#f3f5fa;border-color:#e0e2ee}
-.forlab .for-football .for-now{background:#173049;color:#fff;border-bottom:4px solid #ad3656}
-.forlab .for-football .for-now span{color:#d8e6f4}
-.forlab .for-football .for-number{border-radius:4px;background:#233e67;color:#fff;padding:5px;text-align:center;border-bottom:2px solid #b63a58}
-.forlab .for-football .for-progress span{background:#a13358}
+.forlab .for-waterpolo .for-roster{background:#f3f5fa;border-color:#e0e2ee}
+.forlab .for-waterpolo .for-now{background:#143f74;color:#fff;border-bottom:4px solid #87c6ee}
+.forlab .for-waterpolo .for-now span{color:#d8e6f4}
+.forlab .for-waterpolo .for-number{border-radius:4px;background:#1b508b;color:#fff;padding:5px;text-align:center;border-bottom:2px solid #87c6ee}
+.forlab .for-waterpolo .for-progress span{background:#1b508b}
 .forlab .for-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .forlab .for-trace{min-width:0}
 .forlab .for-codebox{background:#102e33;border-radius:12px;padding:13px 15px;color:#d7f6ec}
@@ -771,7 +771,7 @@ function renderForLab(titles) {
   <p class="for-intro">${tr('Un bucle for permet repetir un conjunt d’instruccions mentre es compleix una condició. Normalment utilitza un comptador que canvia a cada volta. Ho veurem amb dues situacions que coneixem bé.|Un bucle for permite repetir un conjunto de instrucciones mientras se cumple una condición. Normalmente utiliza un contador que cambia en cada vuelta. Vamos a verlo con dos situaciones que conocemos bien.|A for loop repeats a set of instructions while a condition is true. It typically uses a counter that changes on each iteration. Let’s see two familiar situations.')}</p>
   <div class="for-voice"><button type="button" id="forVoice" aria-pressed="false">${speak}</button><span class="for-note" id="forVoiceNote">${tr('Opcional: escolta els noms amb la veu del navegador.|Opcional: escucha los nombres con la voz del navegador.|Optional: hear the names with your browser’s voice.')}</span></div>
   ${card('forClass',students,false)}
-  ${card('forBarca',players,true)}
+  ${card('forSabadell',players,true)}
   <section class="for-lesson">
     <h2>${tr('Què hem après?|¿Qué hemos aprendido?|What have we learned?')}</h2>
     <div class="for-quiz">
@@ -780,8 +780,8 @@ function renderForLab(titles) {
       <p class="for-feedback" id="forQuizResult" aria-live="polite"></p>
     </div>
     <div class="for-quiz">
-      <p><strong>${tr('Quants jugadors s’han anunciat quan i arriba a 28 en l’exemple del Camp Nou?|¿Cuántos jugadores se han anunciado cuando i llega a 28 en el ejemplo del Camp Nou?|How many players have been announced when i reaches 28 in the Camp Nou example?')}</strong></p>
-      <button type="button" id="forQuizB0">29</button><button type="button" id="forQuizB1">27</button><button type="button" id="forQuizB2">28</button>
+      <p><strong>${tr('Quina jugadora no s’anunciaria si escrivíssim i &lt; 14 en lloc de i &lt;= 14?|¿Qué jugadora no se anunciaría si escribiéramos i &lt; 14 en lugar de i &lt;= 14?|Which player would not be announced if we wrote i &lt; 14 instead of i &lt;= 14?')}</strong></p>
+      <button type="button" id="forQuizB0">Martina Terré (13)</button><button type="button" id="forQuizB1">Tara Prentice (14)</button><button type="button" id="forQuizB2">${tr('Cap|Ninguna|None')}</button>
       <p class="for-feedback" id="forQuizBResult" aria-live="polite"></p>
     </div>
     <details>
@@ -804,12 +804,12 @@ function renderForLab(titles) {
   $('forVoice').disabled=!voiceAvailable;
   if(!voiceAvailable)$('forVoiceNote').textContent=tr('La veu no està disponible en aquest navegador. La simulació visual continua funcionant.|La voz no está disponible en este navegador. La simulación visual sigue funcionando.|Voice is not available in this browser. The visual simulation still works.');
   $('forVoice').onclick=()=>{voice=!voice;$('forVoice').textContent=voice?mute:speak;$('forVoice').setAttribute('aria-pressed',String(voice));if(!voice&&voiceAvailable)window.speechSynthesis.cancel()};
-  function sim(id,data,football){
+  function sim(id,data,waterpolo){
     const n=data.length;
     let i=0,called=0,stage=0,last=-1,truth=null,finished=false,msg='';
     const state={id,advance,draw};
     const pick=()=>data[i-1];
-    const label=row=>football?tr('Amb el dorsal |Con el dorsal |Wearing number ')+row.num+'… '+row.name:row.name;
+    const label=row=>waterpolo?tr('Amb el casquet número |Con el gorro número |Wearing cap number ')+row.num+'… '+row.name:row.name;
     function draw(){
       $(id+'I').textContent='i = '+(i||'—');
       $(id+'Cond').textContent=truth===null?'—':truth?tr('CERT|VERDADERO|TRUE'):tr('FALS|FALSO|FALSE');
@@ -833,7 +833,7 @@ function renderForLab(titles) {
       }
       const row=pick();
       if(finished){$(id+'NowLabel').textContent=tr('Fi del bucle|Fin del bucle|End of loop');$(id+'NowName').textContent=tr('Llista completada!|¡Lista completada!|List completed!')}
-      else if(stage===3&&last>=0){$(id+'NowLabel').textContent=football?tr('Presentant el jugador|Presentando al jugador|Introducing player'):tr('Dient el nom|Diciendo el nombre|Calling the name');$(id+'NowName').textContent=label(data[last])}
+      else if(stage===3&&last>=0){$(id+'NowLabel').textContent=waterpolo?tr('Presentant la jugadora|Presentando a la jugadora|Introducing player'):tr('Dient el nom|Diciendo el nombre|Calling the name');$(id+'NowName').textContent=label(data[last])}
       else {$(id+'NowLabel').textContent=tr('Següent de la llista|Siguiente de la lista|Next on the list');$(id+'NowName').textContent=row?label(row):i===0?label(data[0]):'—'}
       for (const type of ['Next','Step','Play'])$(id+type).disabled=finished;
     }
@@ -846,7 +846,7 @@ function renderForLab(titles) {
         else{finished=true;msg=i+' > '+n+' → '+tr('La condició és falsa; sortim del for.|La condición es falsa; salimos del for.|The condition is false; exit the for loop.');if(active===state)stop()}
       }else if(stage===2){
         const row=pick();last=i-1;called++;
-        stage=3;msg=(football?tr('Anunciem: |Anunciamos: |Announce: '):tr('Diem: |Decimos: |Call: '))+label(row);
+        stage=3;msg=(waterpolo?tr('Anunciem: |Anunciamos: |Announce: '):tr('Diem: |Decimos: |Call: '))+label(row);
         if(speech)say(label(row));
       }else{
         const prev=i;i++;stage=1;truth=null;
@@ -880,7 +880,7 @@ function renderForLab(titles) {
     restart();
     return state;
   }
-  sim('forClass',students,false);sim('forBarca',players,true);
+  sim('forClass',students,false);sim('forSabadell',players,true);
   endParking=stop;
   function quiz(prefix,correct,feedback){
     for(let i=0;i<3;i++)$(prefix+i).onclick=()=>{
@@ -890,7 +890,7 @@ function renderForLab(titles) {
     };
   }
   quiz('forQuiz',1,tr('21 ≤ 20 és fals: no es crida cap alumne amb el número 21.|21 ≤ 20 es falso: no se llama a ningún alumno con el número 21.|21 ≤ 20 is false: no student numbered 21 is called.'));
-  quiz('forQuizB',1,tr('Hi ha 27 posicions a la llista. Els dorsals no coincideixen necessàriament amb aquestes posicions.|Hay 27 posiciones en la lista. Los dorsales no coinciden necesariamente con esas posiciones.|There are 27 positions in the list. Shirt numbers do not necessarily match those positions.'));
+  quiz('forQuizB',1,tr('14 < 14 és fals: el for s’aturaria abans d’anunciar el dorsal 14.|14 < 14 es falso: el for se detendría antes de anunciar el dorsal 14.|14 < 14 is false: the loop would stop before announcing cap number 14.'));
 }
 
 function content(){
