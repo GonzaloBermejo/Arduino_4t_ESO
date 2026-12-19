@@ -624,6 +624,275 @@ function renderIfLab(titles) {
   showSpeed();checkSpeed();timer=setInterval(checkSpeed,1000);drawWeather(false);drawDistance();
 }
 
+function renderForLab(titles) {
+  const tr=T;
+  const students=["Lucía","Marc","Alejandro","Júlia","Daniel","Emma","Hugo","Martina","Pau","Sofía","Adrián","Laia","David","Claudia","Nil","Sara","Eric","Alba","Álex","Nora"].map((name,k)=>({num:k+1,name}));
+  const players=[[1,"Joan Garcia"],[2,"João Cancelo"],[3,"Alejandro Balde"],[4,"Brian Fariñas"],[5,"Pau Cubarsí"],[6,"Gavi"],[7,"Fermín López"],[8,"Pedri"],[9,"Gabriel Jesus"],[10,"Lamine Yamal"],[11,"Raphinha"],[12,"Xavi Espart"],[13,"Wojciech Szczęsny"],[14,"Karim Adeyemi"],[15,"Andreas Christensen"],[16,"Rodri"],[17,"Anthony Gordon"],[18,"Gerard Martín"],[19,"Roony Bardghji"],[20,"Dani Olmo"],[21,"Frenkie de Jong"],[22,"Marc Bernal"],[23,"Jules Koundé"],[24,"Eric Garcia"],[25,"Dominik Livaković"],[27,"Jesse Bisiwu"],[29,"Hamza Abdelkarim"]].map(([num,name])=>({num,name}));
+  const labels=[tr('Inicialització|Inicialización|Initialisation'),tr('Comprova la condició|Comprueba la condición|Check the condition'),tr('Executa l’acció|Ejecuta la acción|Run the action'),tr('Incrementa i|Incrementa i|Increment i')];
+  const next=tr('Següent nom|Siguiente nombre|Next name'), one=tr('Pas següent|Paso siguiente|Next step'), play=tr('Automàtic|Automático|Automatic'), pause=tr('Pausa|Pausa|Pause'), reset=tr('Reinicia|Reiniciar|Reset'), speak=tr('Activa la veu|Activar voz|Enable voice'), mute=tr('Desactiva la veu|Desactivar voz|Disable voice');
+  let active=null, voice=false;
+  const voiceAvailable=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+  function card(id,data,football){
+    const n=data.length;
+    return `
+    <section class="for-lesson ${football?'for-football':''}" id="${id}Section">
+      <div class="for-head">
+        <h2>${football?tr('Presentació de la plantilla al Camp Nou|Presentación de la plantilla en el Camp Nou|Squad presentation at Camp Nou'):tr('Passem llista|Pasamos lista|Calling the roll')}</h2>
+        <p>${football?tr('Imaginem el locutor que presenta els jugadors un darrere l’altre. Anirà recorrent la llista de la plantilla i anunciarà el dorsal i el nom de cadascun.|Imagina al speaker presentando a los jugadores uno tras otro. Irá recorriendo la lista de la plantilla y anunciando el dorsal y el nombre de cada uno.|Imagine the stadium announcer introducing the players one after another. They go through the squad list announcing each player’s shirt number and name.'):tr('Tenim una classe de 20 alumnes amb noms ficticis. Comencem pel número 1, diem el seu nom i passem al següent.|Tenemos una clase de 20 alumnos con nombres ficticios. Empezamos por el número 1, decimos su nombre y pasamos al siguiente.|We have a class of 20 students with fictional names. Start at number 1, call their name, and go to the next student.')}</p>
+        ${football?'<p class="for-source">'+tr('Plantilla 2026/27, dorsals confirmats el 2/9/2026. |Plantilla 2026/27, dorsales confirmados el 2/9/2026. |2026/27 squad, shirt numbers confirmed on 2 Sep 2026. ')+'<a href="https://www.fcbarcelona.es/es/futbol/primer-equipo/noticias/4570894/los-dorsales-del-primer-equipo-202627-confirmados" target="_blank" rel="noopener noreferrer">'+tr('Font oficial del FC Barcelona|Fuente oficial del FC Barcelona|Official FC Barcelona source')+' ↗</a></p>':''}
+      </div>
+      <div class="for-layout">
+        <div class="for-roster">
+          <div class="for-statushead"><span>${football?tr('Jugadors presentats|Jugadores presentados|Players announced'):tr('Alumnes cridats|Alumnos llamados|Students called')}</span><strong id="${id}Count">0 / ${n}</strong></div>
+          <div class="for-progress" role="progressbar" aria-label="${tr('Progrés del bucle|Progreso del bucle|Loop progress')}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="0" id="${id}Progress"><span id="${id}Fill"></span></div>
+          <div class="for-now" aria-live="polite">
+            <span id="${id}NowLabel"></span>
+            <strong id="${id}NowName">—</strong>
+          </div>
+          <ol class="for-list">
+            ${data.map((r,j)=>'<li id="'+id+'Row'+j+'"><span class="for-number">'+r.num+'</span><span class="for-person">'+r.name+'</span><b class="for-mark" id="'+id+'Mark'+j+'" aria-hidden="true"></b><span class="for-sr" id="'+id+'Sr'+j+'"></span></li>').join('')}
+          </ol>
+          ${football?'<p class="for-note">'+tr('El comptador i indica la posició a la llista, no el dorsal. No hi ha cap jugador amb el 26 ni el 28.|El contador i indica la posición en la lista, no el dorsal. No hay jugadores con el 26 ni el 28.|The counter i is the position in the list, not the shirt number. No players wear 26 or 28.')+'</p>':''}
+        </div>
+        <div class="for-trace">
+          <div class="for-codebox">
+            <div class="for-codecap"><span>FOR</span><span>${tr('Estructura del bucle|Estructura del bucle|Loop structure')}</span></div>
+            <div class="for-code"><span>for (</span><span id="${id}Code0" class="for-piece">int i = 1</span><span>; </span><span id="${id}Code1" class="for-piece">i &lt;= ${n}</span><span>; </span><span id="${id}Code3" class="for-piece">i++</span><span>) {</span><div class="for-codebody"><span id="${id}Code2" class="for-piece">// ${football?tr('Anuncia el dorsal i el nom|Anunciar dorsal y nombre|Announce number and name'):tr('Digues el nom de l’alumne|Decir el nombre del alumno|Call the student’s name')}</span></div><span>}</span></div>
+          </div>
+          <div class="for-counters">
+            <div><span>${tr('Comptador|Contador|Counter')}</span><strong id="${id}I">i = —</strong></div>
+            <div><span>${tr('Condició|Condición|Condition')}</span><strong id="${id}Cond">—</strong></div>
+          </div>
+          <p class="for-note">${tr('El pas ressaltat és el següent que s’executarà.|El paso resaltado es el siguiente que se ejecutará.|The highlighted step is the next one to run.')}</p>
+          <div class="for-flow" aria-label="${tr('Recorregut del bucle|Recorrido del bucle|Loop sequence')}">
+            <div class="for-stage" id="${id}Step0"><b>1</b><div><strong>${labels[0]}</strong><span>i = 1 · ${tr('Una sola vegada|Una sola vez|Only once')}</span></div></div>
+            <div class="for-arrow" aria-hidden="true">↓</div>
+            <div class="for-stage" id="${id}Step1"><b>2</b><div><strong>${labels[1]}</strong><span id="${id}TestLine">i ≤ ${n}</span></div></div>
+            <div class="for-exit" id="${id}Exit">${tr('Si és falsa → Fi del bucle|Si es falsa → Fin del bucle|If false → End of loop')}</div>
+            <div class="for-arrow" aria-hidden="true">↓ ${tr('Si és certa|Si es verdadera|If true')}</div>
+            <div class="for-stage" id="${id}Step2"><b>3</b><div><strong>${labels[2]}</strong><span>${football?tr('Anunciem el jugador|Anunciamos al jugador|Announce the player'):tr('Diem el nom|Decimos el nombre|Call the name')}</span></div></div>
+            <div class="for-arrow" aria-hidden="true">↓</div>
+            <div class="for-stage" id="${id}Step3"><b>4</b><div><strong>${labels[3]}</strong><span>i++ · ${tr('Sumem 1|Sumamos 1|Add 1')}</span></div></div>
+            <div class="for-return">↶ ${tr('Torna al pas 2: comprova la condició|Vuelve al paso 2: comprueba la condición|Return to step 2: check the condition')}</div>
+          </div>
+          <p class="for-message" id="${id}Msg" aria-live="polite"></p>
+          <div class="for-actions">
+            <button type="button" class="primary" id="${id}Next">${next}</button><button type="button" id="${id}Step">${one}</button><button type="button" id="${id}Play">${play}</button><button type="button" id="${id}Reset">${reset}</button>
+          </div>
+          <p class="for-note">${tr('«Següent nom» completa una volta del bucle. «Pas següent» permet seguir cada part del for.|«Siguiente nombre» completa una vuelta del bucle. «Paso siguiente» permite seguir cada parte del for.|“Next name” completes one loop iteration. “Next step” lets you follow each part of the for.')}</p>
+        </div>
+      </div>
+    </section>`;
+  }
+  app.innerHTML=`
+<style>
+.forlab{--ink:#142f32;--teal:#006c64;--muted:#52666b;--line:#dce7e1}
+.forlab .for-nav{display:flex;gap:8px;flex-wrap:wrap}
+.forlab .for-nav a{background:#edf2ed;padding:8px 13px;border-radius:9px}
+.forlab .for-nav a[aria-current]{background:var(--teal);color:white}
+.forlab .for-intro{font-size:18px;color:var(--muted);max-width:830px}
+.forlab .for-lesson{margin:22px 0;padding:24px;border:1px solid #d5e0da;border-radius:18px}
+.forlab .for-head h2{margin:0 0 8px;font-size:26px}
+.forlab .for-head p{margin:0 0 15px}
+.forlab .for-head .for-source{font-size:13px;color:var(--muted)}
+.forlab .for-source a,.forlab .for-link{color:#006c64;text-decoration:underline}
+.forlab .for-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.forlab .for-roster{min-width:0;background:#f3f7f4;padding:16px;border:1px solid #e0e9e3;border-radius:12px}
+.forlab .for-statushead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:14px}
+.forlab .for-statushead strong{font:700 19px/1.3 monospace}
+.forlab .for-progress{margin:9px 0 13px;border-radius:10px;height:7px;background:#d9e7df;overflow:hidden}
+.forlab .for-progress span{display:block;width:0;height:100%;background:#00867e;border-radius:10px;transition:width .2s}
+.forlab .for-now{min-height:84px;border-radius:11px;background:#e1eee7;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:11px;margin:12px 0}
+.forlab .for-now span{font-size:13px;color:var(--muted)}
+.forlab .for-now strong{font-size:22px;line-height:1.28;overflow-wrap:anywhere}
+.forlab .for-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}
+.forlab .for-list li{display:flex;align-items:center;gap:6px;margin:0;padding:7px 8px;border:1px solid #dfe7df;border-radius:6px;min-width:0;background:#fff;font-size:14px;min-height:38px;line-height:1.25}
+.forlab .for-number{min-width:25px;font:700 13px/1.2 monospace;color:#52666b}
+.forlab .for-person{flex:1;min-width:0;overflow-wrap:anywhere}
+.forlab .for-mark{font-size:14px;min-width:11px;color:#00867e}
+.forlab .for-list li.called{background:#e2eee6;color:#356451;border-color:#d6e7dc}
+.forlab .for-list li.current{background:#c9eedb;border-color:#00867e;outline:1px solid #00867e;font-weight:650;color:#123e34}
+.forlab .for-list li.current .for-mark{color:#005d50}
+.forlab .for-football .for-roster{background:#f3f5fa;border-color:#e0e2ee}
+.forlab .for-football .for-now{background:#173049;color:#fff;border-bottom:4px solid #ad3656}
+.forlab .for-football .for-now span{color:#d8e6f4}
+.forlab .for-football .for-number{border-radius:4px;background:#233e67;color:#fff;padding:5px;text-align:center;border-bottom:2px solid #b63a58}
+.forlab .for-football .for-progress span{background:#a13358}
+.forlab .for-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.forlab .for-trace{min-width:0}
+.forlab .for-codebox{background:#102e33;border-radius:12px;padding:13px 15px;color:#d7f6ec}
+.forlab .for-codecap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#a6d9ce;margin-bottom:9px;font-size:12px}
+.forlab .for-codecap span:first-child{font:bold 12px monospace;border:1px solid #4f7772;padding:3px 6px;border-radius:4px}
+.forlab .for-code{font:15px/1.9 monospace;overflow-wrap:anywhere}
+.forlab .for-codebody{padding-left:12px}
+.forlab .for-piece{border-radius:3px;padding:2px}
+.forlab .for-piece.active{background:#e2fa8c;color:#163936}
+.forlab .for-piece.false{background:#ffd7ca;color:#70281d}
+.forlab .for-counters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.forlab .for-counters>div{border:1px solid #dbe5df;background:#f3f7f4;border-radius:8px;padding:9px 12px;min-width:0}
+.forlab .for-counters span{display:block;font-size:12px;color:#52666b}
+.forlab .for-counters strong{display:block;font:700 17px/1.4 monospace;margin-top:3px;overflow-wrap:anywhere}
+.forlab .for-flow{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.forlab .for-stage{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid #dce5df;border-radius:9px;background:#fff;min-width:0}
+.forlab .for-stage>b{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#e9efeb;color:#51665c;flex-shrink:0;font:700 14px monospace}
+.forlab .for-stage>div{min-width:0}
+.forlab .for-stage strong{display:block;font-size:14px;line-height:1.25}
+.forlab .for-stage span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.forlab .for-stage.active{border:2px solid #00867e;padding:8px 9px;background:#e4f5ea}
+.forlab .for-stage.active>b{background:#00867e;color:#fff}
+.forlab .for-arrow{font-size:12px;font-weight:650;text-align:center;line-height:1.05;color:#69877d}
+.forlab .for-return{border:1px dashed #7fa79b;font-size:12px;color:#366f60;border-radius:8px;padding:6px 9px;text-align:center}
+.forlab .for-exit{font-size:12px;color:#637871;padding:2px 6px;text-align:right}
+.forlab .for-exit.active{background:#ffe5dc;color:#813723;border-radius:5px;font-weight:700}
+.forlab .for-message{font-size:14px;min-height:42px;margin:8px 0 10px}
+.forlab .for-actions{display:flex;flex-wrap:wrap;gap:7px}
+.forlab .for-actions button{font-size:14px;padding:8px 11px}
+.forlab .for-actions button:disabled{opacity:.45}
+.forlab .for-note{font-size:13px;color:var(--muted);margin:9px 0 0}
+.forlab .for-voice{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.forlab .for-voice button[aria-pressed=true]{background:var(--teal);color:white}
+.forlab .for-voice button{font-size:14px}
+.forlab .for-quiz{border-top:1px solid #dce7e1;padding-top:15px;margin-top:20px}
+.forlab .for-quiz button{margin:3px 4px 3px 0;font-size:14px}
+.forlab .for-quiz button.good{background:#c6efd7;color:#164b30}
+.forlab .for-quiz button.bad{background:#ffe5dc;color:#813723}
+.forlab .for-feedback{font-size:14px;color:#3d5a50;margin:8px 0 0}
+.forlab .for-feedback:empty{display:none}
+.forlab .for-lesson details{margin:16px 0 0;background:#f5f8f5}
+.forlab .for-lesson details summary{color:#006c64;font-size:15px}
+.forlab .for-lesson details pre{white-space:pre;max-height:none;overflow-x:auto;font-size:14px;margin-bottom:12px}
+.forlab button:focus-visible,.forlab a:focus-visible,.forlab summary:focus-visible{outline:3px solid #1c9989;outline-offset:3px}
+@media(max-width:820px){.forlab .for-layout{grid-template-columns:1fr}.forlab .for-lesson{padding:17px}.forlab .for-head h2{font-size:23px}}
+@media(max-width:380px){.forlab .for-list li{padding:6px;gap:3px;font-size:12px}.forlab .for-roster{padding:10px}.forlab .for-number{min-width:18px;font-size:11px}}
+</style>
+<div class="forlab">
+  <div class="for-nav"><a href="#14" aria-current="page">${titles[14]}</a><a href="#15">${titles[15]}</a></div>
+  <h1>${tr('Què és un bucle for?|¿Qué es un bucle for?|What is a for loop?')}</h1>
+  <p class="for-intro">${tr('Un bucle for permet repetir un conjunt d’instruccions mentre es compleix una condició. Normalment utilitza un comptador que canvia a cada volta. Ho veurem amb dues situacions que coneixem bé.|Un bucle for permite repetir un conjunto de instrucciones mientras se cumple una condición. Normalmente utiliza un contador que cambia en cada vuelta. Vamos a verlo con dos situaciones que conocemos bien.|A for loop repeats a set of instructions while a condition is true. It typically uses a counter that changes on each iteration. Let’s see two familiar situations.')}</p>
+  <div class="for-voice"><button type="button" id="forVoice" aria-pressed="false">${speak}</button><span class="for-note" id="forVoiceNote">${tr('Opcional: escolta els noms amb la veu del navegador.|Opcional: escucha los nombres con la voz del navegador.|Optional: hear the names with your browser’s voice.')}</span></div>
+  ${card('forClass',students,false)}
+  ${card('forBarca',players,true)}
+  <section class="for-lesson">
+    <h2>${tr('Què hem après?|¿Qué hemos aprendido?|What have we learned?')}</h2>
+    <div class="for-quiz">
+      <p><strong>${tr('Quan el comptador arriba a 21 al bucle de la classe, què passa?|Cuando el contador llega a 21 en el bucle de la clase, ¿qué ocurre?|When the counter reaches 21 in the classroom loop, what happens?')}</strong></p>
+      <button type="button" id="forQuiz0">${tr('Cridem l’alumne 21|Llamamos al alumno 21|Call student 21')}</button><button type="button" id="forQuiz1">${tr('El bucle acaba|El bucle termina|The loop ends')}</button><button type="button" id="forQuiz2">${tr('El comptador torna a 1|El contador vuelve a 1|The counter goes back to 1')}</button>
+      <p class="for-feedback" id="forQuizResult" aria-live="polite"></p>
+    </div>
+    <div class="for-quiz">
+      <p><strong>${tr('Quants jugadors s’han anunciat quan i arriba a 28 en l’exemple del Camp Nou?|¿Cuántos jugadores se han anunciado cuando i llega a 28 en el ejemplo del Camp Nou?|How many players have been announced when i reaches 28 in the Camp Nou example?')}</strong></p>
+      <button type="button" id="forQuizB0">29</button><button type="button" id="forQuizB1">27</button><button type="button" id="forQuizB2">28</button>
+      <p class="for-feedback" id="forQuizBResult" aria-live="polite"></p>
+    </div>
+    <details>
+      <summary>${tr('Del bucle for al projecte 3 d’Arduino|Del bucle for al proyecto 3 de Arduino|From the for loop to Arduino project 3')}</summary>
+      <p>${tr('Al projecte 3, el comptador no indica un alumne, sinó la brillantor del LED. A cada volta s’actualitza el LED i s’incrementa BRILLO en 1.|En el proyecto 3, el contador no indica un alumno, sino el brillo del LED. En cada vuelta se actualiza el LED y se incrementa BRILLO en 1.|In project 3, the counter is not a student number but the LED brightness. On each iteration the LED is updated and BRILLO increases by 1.')}</p>
+      <pre id="forArduinoCode"></pre><a class="for-link" href="#3">${tr('Anar al projecte 3|Ir al proyecto 3|Go to project 3')} →</a>
+    </details>
+  </section>
+</div>`;
+  $('forArduinoCode').textContent='int LED = 3;\nint BRILLO;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  for (BRILLO = 0; BRILLO < 256; BRILLO++) {\n    analogWrite(LED, BRILLO);\n    delay(15);\n  }\n  for (BRILLO = 255; BRILLO >= 0; BRILLO--) {\n    analogWrite(LED, BRILLO);\n    delay(15);\n  }\n}';
+  function say(text){
+    if(!voice||!voiceAvailable)return;
+    try{const u=new SpeechSynthesisUtterance(text);u.lang=['ca-ES','es-ES','en-GB'][lang];u.rate=0.98;window.speechSynthesis.speak(u)}catch(e){}
+  }
+  function stop(){
+    clearInterval(timer);
+    if(active){$(active.id+'Play').textContent=play;active=null}
+    if(voiceAvailable)try{window.speechSynthesis.cancel()}catch(e){}
+  }
+  $('forVoice').disabled=!voiceAvailable;
+  if(!voiceAvailable)$('forVoiceNote').textContent=tr('La veu no està disponible en aquest navegador. La simulació visual continua funcionant.|La voz no está disponible en este navegador. La simulación visual sigue funcionando.|Voice is not available in this browser. The visual simulation still works.');
+  $('forVoice').onclick=()=>{voice=!voice;$('forVoice').textContent=voice?mute:speak;$('forVoice').setAttribute('aria-pressed',String(voice));if(!voice&&voiceAvailable)window.speechSynthesis.cancel()};
+  function sim(id,data,football){
+    const n=data.length;
+    let i=0,called=0,stage=0,last=-1,truth=null,finished=false,msg='';
+    const state={id,advance,draw};
+    const pick=()=>data[i-1];
+    const label=row=>football?tr('Amb el dorsal |Con el dorsal |Wearing number ')+row.num+'… '+row.name:row.name;
+    function draw(){
+      $(id+'I').textContent='i = '+(i||'—');
+      $(id+'Cond').textContent=truth===null?'—':truth?tr('CERT|VERDADERO|TRUE'):tr('FALS|FALSO|FALSE');
+      $(id+'TestLine').textContent=(i||'i')+' ≤ '+n;
+      $(id+'Count').textContent=called+' / '+n;
+      $(id+'Fill').style.width=(called/n*100)+'%';
+      $(id+'Progress').setAttribute('aria-valuenow',String(called));
+      $(id+'Msg').textContent=msg;
+      $(id+'Exit').classList.toggle('active',finished);
+      for(let j=0;j<4;j++){
+        $(id+'Step'+j).classList.toggle('active',!finished&&stage===j);
+        $(id+'Code'+j).classList.toggle('active',!finished&&stage===j);
+        $(id+'Code'+j).classList.toggle('false',finished&&j===1);
+      }
+      for(let j=0;j<n;j++){
+        const current=!finished&&i===j+1,done=j<called;
+        $(id+'Row'+j).classList.toggle('current',current);
+        $(id+'Row'+j).classList.toggle('called',done);
+        $(id+'Mark'+j).textContent=current?'←':done?'✓':'';
+        $(id+'Sr'+j).textContent=current?tr('Seleccionat|Seleccionado|Selected'):done?tr('Ja anunciat|Ya anunciado|Already announced'):'';
+      }
+      const row=pick();
+      if(finished){$(id+'NowLabel').textContent=tr('Fi del bucle|Fin del bucle|End of loop');$(id+'NowName').textContent=tr('Llista completada!|¡Lista completada!|List completed!')}
+      else if(stage===3&&last>=0){$(id+'NowLabel').textContent=football?tr('Presentant el jugador|Presentando al jugador|Introducing player'):tr('Dient el nom|Diciendo el nombre|Calling the name');$(id+'NowName').textContent=label(data[last])}
+      else {$(id+'NowLabel').textContent=tr('Següent de la llista|Siguiente de la lista|Next on the list');$(id+'NowName').textContent=row?label(row):i===0?label(data[0]):'—'}
+      for (const type of ['Next','Step','Play'])$(id+type).disabled=finished;
+    }
+    function advance(speech=true){
+      if(finished)return;
+      if(stage===0){i=1;stage=1;truth=null;msg=tr('Assignem 1 al comptador i. Això només passa al principi.|Asignamos 1 al contador i. Esto solo ocurre al principio.|Set counter i to 1. This happens only at the beginning.')}
+      else if(stage===1){
+        truth=i<=n;
+        if(truth){stage=2;msg=i+' ≤ '+n+' → '+tr('Cert: executem el bloc del for.|Verdadero: ejecutamos el bloque del for.|True: run the for loop body.')}
+        else{finished=true;msg=i+' > '+n+' → '+tr('La condició és falsa; sortim del for.|La condición es falsa; salimos del for.|The condition is false; exit the for loop.');if(active===state)stop()}
+      }else if(stage===2){
+        const row=pick();last=i-1;called++;
+        stage=3;msg=(football?tr('Anunciem: |Anunciamos: |Announce: '):tr('Diem: |Decimos: |Call: '))+label(row);
+        if(speech)say(label(row));
+      }else{
+        const prev=i;i++;stage=1;truth=null;
+        msg=prev+' + 1 = '+i+'. '+tr('Tornem a comprovar la condició.|Volvemos a comprobar la condición.|Check the condition again.');
+      }
+      draw();
+    }
+    function whole(){
+      stop();
+      if(finished)return;
+      let limit=5;
+      if(stage===3){advance(false)}
+      while(!finished&&stage!==3&&limit-->0)advance();
+      // Complete the iteration by incrementing i, then exit immediately if the final test fails.
+      if(stage===3){advance(false);if(called===n)advance(false)}
+    }
+    function restart(){
+      stop();i=0;called=0;stage=0;last=-1;truth=null;finished=false;
+      msg=tr('Comencem inicialitzant el comptador a 1.|Empezamos inicializando el contador a 1.|Start by setting the counter to 1.');
+      draw();
+    }
+    $(id+'Next').onclick=whole;
+    $(id+'Step').onclick=()=>{stop();advance()};
+    $(id+'Play').onclick=()=>{
+      if(active===state){stop();return}
+      if(finished)return;
+      stop();active=state;$(id+'Play').textContent=pause;
+      timer=setInterval(()=>{if(voice&&voiceAvailable&&window.speechSynthesis.speaking)return;advance()},460);
+    };
+    $(id+'Reset').onclick=restart;
+    restart();
+    return state;
+  }
+  sim('forClass',students,false);sim('forBarca',players,true);
+  endParking=stop;
+  function quiz(prefix,correct,feedback){
+    for(let i=0;i<3;i++)$(prefix+i).onclick=()=>{
+      for(let j=0;j<3;j++){const b=$(prefix+j);b.classList.remove('good','bad');b.setAttribute('aria-pressed','false')}
+      $(prefix+i).classList.add(i===correct?'good':'bad');$(prefix+i).setAttribute('aria-pressed','true');
+      $(prefix+'Result').textContent=(i===correct?tr('Correcte!|¡Correcto!|Correct!'):tr('Revisa el comptador.|Revisa el contador.|Check the counter.'))+' '+feedback;
+    };
+  }
+  quiz('forQuiz',1,tr('21 ≤ 20 és fals: no es crida cap alumne amb el número 21.|21 ≤ 20 es falso: no se llama a ningún alumno con el número 21.|21 ≤ 20 is false: no student numbered 21 is called.'));
+  quiz('forQuizB',1,tr('Hi ha 27 posicions a la llista. Els dorsals no coincideixen necessàriament amb aquestes posicions.|Hay 27 posiciones en la lista. Los dorsales no coinciden necesariamente con esas posiciones.|There are 27 positions in the list. Shirt numbers do not necessarily match those positions.'));
+}
+
 function content(){
 const titles=lines(`Inici|Inicio|Home
 Llum intermitent|Luz intermitente|Blinking LED
@@ -778,84 +1047,7 @@ $('langs').innerHTML=`<button id="lang" aria-expanded="false">${flag(lang)} ▾<
 $('lang').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('lang').setAttribute('aria-expanded',!$('menu').hidden)}
 $('foot').textContent=T('Digitalització · 4t d’ESO · Web dissenyada per |Digitalización · 4.º de ESO · Web diseñada por |Digital Technology · 4th ESO · Website designed by ')+'Gonzalo Bermejo Miranda'
 if(i===15){renderIfLab(titles);return}
-if(i===14){
-const loop=i===14,btn=T('Polsador|Pulsador|Button'),dist=T('Distància|Distancia|Distance'),yes=T('Cert|Verdadero|True'),no=T('Fals|Falso|False'),on=T('Encès|Encendido|On'),off=T('Apagat|Apagado|Off'),reset=T('Reinicia|Reiniciar|Reset'),step=T('Pas següent|Paso siguiente|Next step'),auto=T('Executa|Ejecutar|Run'),pause=T('Pausa|Pausa|Pause')
-const ops=['<','<=','>','>=','==','!='],testOp=(a,o,b)=>[a<b,a<=b,a>b,a>=b,a===b,a!==b][ops.indexOf(o)]
-const escapeCode=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const select=(id,arr)=>'<select id="'+id+'">'+arr.map(x=>'<option>'+escapeCode(x)+'</option>').join('')+'</select>'
-const number=(id,l)=>'<label>'+l+'<br><input type="number" min="-999" max="999" step="1" id="'+id+'"></label>'
-const button=(id,l)=>'<button id="'+id+'">'+l+'</button>'
-const condition=T('Condició|Condición|Condition')
-app.innerHTML='<style>.sim pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.sim mark{background:#e2fa8c;color:#163936;border-radius:4px;padding:2px}.sim input[type=number]{width:94px;font:inherit;padding:9px;border:1px solid #accac3;border-radius:8px}.sim label{font-weight:600}.sim .row{margin:12px 0}.sim button:disabled{opacity:.55}.sim .screen{max-height:200px;overflow:auto;overflow-wrap:anywhere}.sim #status{min-height:54px}.sim #source{font-size:14px}.sim #pseudo{margin:10px 0 0;background:#f7faf6;color:#173c3d;font:15px/1.7 monospace;padding:14px;max-height:none}.sim .pbox{margin:14px 0;padding:14px}.sim .pbox summary{color:#006c64}.sim #logic{line-height:1.9}.sim #state{font-size:19px;font-weight:700}</style><div class="sim"><div class="row">'+[14,15].map(k=>'<a class="'+(k===i?'primary':'')+'" style="border-radius:8px" href="#'+k+'">'+titles[k]+'</a>').join('')+'</div><h1>'+titles[i]+'</h1><p>'+(loop?T('Quin és l’últim valor que s’imprimeix? Segueix el recorregut del comptador.|¿Cuál es el último valor que se imprime? Sigue el recorrido del contador.|Which value is printed last? Follow the counter through the loop.'):T('Què passarà just al límit? Canvia la condició i observa quina branca s’executa.|¿Qué pasará justo en el límite? Cambia la condición y observa qué rama se ejecuta.|What happens at the boundary? Change the condition and watch which branch runs.'))+'</p><div class="cols"><section><small>01 · '+T('Paràmetres|Parámetros|Parameters')+'</small><div class="row">'+(loop?button('count','0 → 9')+button('down','10 → 0')+button('even','0, 2, 4…')+button('never',T('Cap volta|Cero vueltas|No iterations')):button('sensor',dist)+button('press',btn)+button('multi','if / else if / else'))+'</div><div id="params"></div><pre id="logic"></pre><div id="actions" class="row"></div></section><section class="lab"><small>02 · '+T('Execució|Ejecución|Execution')+'</small><h2 id="state"></h2><p id="status" aria-live="polite"></p><div id="display"></div><div class="screen" id="monitor"></div><details open class="pbox"><summary>'+T('Pseudocodi|Pseudocódigo|Pseudocode')+'</summary><pre id="pseudo"></pre>'+(loop?'<p>'+T('Desglossem el for amb MENTRE per veure cada pas. La fletxa ← assigna un valor.|Descomponemos el for con MIENTRAS para ver cada paso. La flecha ← asigna un valor.|We expand the for loop using WHILE to show each step. The arrow ← assigns a value.')+'</p>':'')+'</details><div id="task"></div></section></div><section><small>03 · '+T('Programa complet|Programa completo|Complete program')+'</small><div class="row">'+select('platform',['C++ · Programiz','Arduino Uno'])+button('copySim',T('Copia el codi|Copiar código|Copy code'))+'</div><p id="note"></p><pre id="source"></pre></section></div>'
-let cpp='',ino='',blocked=false
-function source(){
-const ar=$('platform').selectedIndex===1
-$('source').textContent=ar?ino:cpp
-$('copySim').disabled=blocked
-$('copySim').textContent=T('Copia el codi|Copiar código|Copy code')
-$('note').textContent=blocked?T('Revisa els paràmetres abans de copiar.|Revisa los parámetros antes de copiar.|Check the parameters before copying.'):(ar?T('Obre el monitor sèrie a 9600 bauds. |Abre el monitor serie a 9600 baudios. |Open the serial monitor at 9600 baud. '):T('Enganxa tot el programa a Programiz i prem Run. |Pega todo el programa en Programiz y pulsa Run. |Paste the whole program into Programiz and press Run. '))+(loop?'':T('El programa utilitza la lectura seleccionada com a dada de prova.|El programa usa la lectura seleccionada como dato de prueba.|The program uses your selected reading as a test value.'))
-}
-$('platform').onchange=source
-$('copySim').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('source').textContent)}catch{let r=document.createRange();r.selectNodeContents($('source'));let s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}$('copySim').textContent=ok?T('Copiat ✓|Copiado ✓|Copied ✓'):'Ctrl + C'}
-const highlight=(str,active)=>active?'<mark>'+escapeCode(str)+'</mark>':escapeCode(str)
-const rel=o=>['<','≤','>','≥','=','≠'][ops.indexOf(o)]
-function showPseudo(rows,active){
-$('pseudo').innerHTML=rows.map((line,k)=>highlight(line,active.includes(k))).join('\n')
-}
-const full=(body,ar)=>ar?'void setup() {\n  Serial.begin(9600);\n'+body+'\n}\n\nvoid loop() {}':'#include <iostream>\n\nint main() {\n'+body+'\n  return 0;\n}'
-if(loop){
-$('params').innerHTML='<div class="row">'+number('start',T('Inici|Inicio|Start'))+'<label>'+condition+'<br>'+select('cmp',ops)+'</label>'+number('end',T('Límit|Límite|Limit'))+number('inc',T('Increment|Incremento|Step size'))+'</div>'
-$('actions').innerHTML=button('next',step)+button('play',auto)+button('restartLoop',reset)
-$('task').innerHTML=fold(T('Repte · Com pots imprimir també el 10?|Reto · ¿Cómo puedes imprimir también el 10?|Challenge · How can you print 10 too?'),T('Comença a 0, suma 1 i utilitza i &lt;= 10. Obtindràs 11 valors.|Empieza en 0, suma 1 y usa i &lt;= 10. Obtendrás 11 valores.|Start at 0, add 1 and use i &lt;= 10. You get 11 values.'))
-let a,b,d,o,x,phase,output,running=false,done
-function stop(){clearInterval(timer);running=false;$('play').textContent=auto}
-function draw(){
-let h=['int i = '+a,'i '+o+' '+b,d===1?'i++':d===-1?'i--':'i '+(d<0?'-=':'+=')+' '+Math.abs(d)]
-$('logic').innerHTML='for ('+h.map((z,j)=>highlight(z,[0,1,3][j]===phase)).join('; ')+') {\n  '+highlight('Serial.println(i);',phase===2)+'\n}'
-showPseudo([
-'i ← '+a,
-T('MENTRE|MIENTRAS|WHILE')+' i '+rel(o)+' '+b+' '+T('FES|HACER|DO'),
-'    '+T('MOSTRA|MOSTRAR|PRINT')+' i',
-'    i ← i '+(d<0?'−':'+')+' '+Math.abs(d),
-T('FI MENTRE|FIN MIENTRAS|END WHILE')
-],blocked?[]:[done?4:phase])
-$('state').textContent='i = '+(phase===0?'—':x)+'  ·  '+T('Voltes|Vueltas|Iterations')+' = '+output.length
-$('monitor').textContent=output.length?output.join('  ·  '):T('Sortida buida|Salida vacía|No output')
-$('monitor').scrollTop=$('monitor').scrollHeight
-$('next').disabled=$('play').disabled=done
-let header='  for ('+h.join('; ')+') {\n    '
-cpp=blocked?'':full(header+'std::cout << i << "\\n";\n  }',false)
-ino=blocked?'':full(header+'Serial.println(i);\n  }',true)
-source()
-}
-function init(){
-stop();phase=0;output=[];o=$('cmp').value
-let fields=['start','end','inc'].map($);[a,b,d]=fields.map(z=>Number(z.value));x=a
-let invalid=fields.some(z=>z.value===''||!Number.isInteger(+z.value)||Math.abs(+z.value)>999)
-let endless=testOp(a,o,b)&&(d===0||o==='!='&&(!Number.isInteger((b-a)/d)||(b-a)/d<0)||o.startsWith('<')&&d<0||o.startsWith('>')&&d>0)
-done=blocked=invalid||endless
-$('status').textContent=invalid?T('Escriu enters de −999 a 999.|Escribe enteros de −999 a 999.|Enter integers from −999 to 999.'):endless?T('El bucle no arribarà a una condició falsa abans de sortir del rang dels enters. Revisa el signe, el pas i el límit.|El bucle no alcanzará una condición falsa antes de salir del rango de los enteros. Revisa signo, paso y límite.|The condition cannot become false within the integer range. Check direction, step and limit.'):T('Primer assignarem el valor inicial a i, una sola vegada.|Primero asignaremos el valor inicial a i, una sola vez.|First we assign the initial value to i, once.')
-draw()
-if(invalid){$('pseudo').textContent='—';$('logic').textContent='—';$('state').textContent='—'}
-}
-function advance(){
-if(done)return
-let msg=''
-if(phase===0){phase=1;msg='i = '+x+'. '+T('Ara comprovem la condició.|Ahora comprobamos la condición.|Now check the condition.')}
-else if(phase===1){let truth=testOp(x,o,b);msg=x+' '+o+' '+b+' → '+(truth?yes:no)+'. ';if(truth){phase=2;msg+=T('Entrem al bloc.|Entramos en el bloque.|Enter the block.')}else{done=true;stop();msg+=T('Fi del bucle. Aquest valor no s’imprimeix.|Fin del bucle. Este valor no se imprime.|Loop finished. This value is not printed.')}}
-else if(phase===2){output.push(x);phase=3;msg=T('S’ha imprès |Se ha impreso |Printed ')+x+'. '+T('Ara actualitzem i.|Ahora actualizamos i.|Now update i.')}
-else{let old=x;x+=d;phase=1;msg=old+(d<0?' − ':' + ')+Math.abs(d)+' = '+x+'. '+T('Tornem a comprovar.|Volvemos a comprobar.|Check again.')}
-$('status').textContent=msg;draw()
-}
-$('next').onclick=()=>{stop();advance()}
-$('restartLoop').onclick=init
-$('play').onclick=()=>{if(running)return stop();if(done)return;running=true;$('play').textContent=pause;timer=setInterval(advance,420)}
-for(let id of ['start','cmp','end','inc'])$(id).oninput=init
-function preset(a,o,b,d){$('start').value=a;$('cmp').value=o;$('end').value=b;$('inc').value=d;init()}
-$('count').onclick=()=>preset(0,'<',10,1);$('down').onclick=()=>preset(10,'>=',0,-1);$('even').onclick=()=>preset(0,'<=',10,2);$('never').onclick=()=>preset(10,'<',10,1);$('count').onclick()
-
-}
-return}
+if(i===14){renderForLab(titles);return}
 
 if(i===11){
 const entries=`setup()@void setup() {~  pinMode(13, OUTPUT);~}@S’executa una sola vegada en encendre o reiniciar la placa. En aquest cas, configurem el pin 13 com a sortida.|Se ejecuta una sola vez al encender o reiniciar la placa. En este caso, configuramos el pin 13 como salida.|Runs once when the board is powered on or reset. In this example, we configure pin 13 as an output.
